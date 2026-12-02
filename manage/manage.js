@@ -7,6 +7,9 @@
         files=[...] / syncedFolders=[...]，绝不手写这两行以外的格式
    写入：Git Blobs → Trees → Commits → 更新 ref，
         同时维护 online-changes.json（本地同步时据此接收线上改动）
+
+   索引维护：两份页面的 files 列表先取并集再重建（不各自覆盖），
+   避免某份页面残留的旧列表把另一份页面里新加的笔记挤掉。
    ============================================================ */
 
 const REPO = 'xiongzihan020110/studynote_course';
@@ -18,6 +21,7 @@ const TOKEN_KEY = 'studynote-manage-token:' + REPO;
 const PUBLISHED = 'https://xiongzihan020110.github.io/studynote_course/';
 const GROUPS = { '1023': 'python', '1043': 'writing', '1063': 'statistics' };
 const MAX_FILE = 15 * 1024 * 1024;
+const POLL_MS = 60000;   // 空闲时每分钟核对一次 main 是否被本地同步改动
 
 const $ = (id) => document.getElementById(id);
 
@@ -31,7 +35,9 @@ const state = {
   meta: new Map(),       // 仓库路径 → index.html 里原有的条目（保留 id / group / title）
   entries: [],
   view: { library: '', search: '', filter: 'all' },
-  busy: false
+  busy: false,
+  waiting: false,
+  listing: []
 };
 
 /* ---------------- 小工具 ---------------- */
@@ -123,6 +129,31 @@ function parseIndex(html) {
   return JSON.parse(match[1]);
 }
 
+function sameList(left, right) {
+  if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false;
+  return left.every((entry, index) => entry.id === right[index].id && entry.path === right[index].path);
+}
+
+/* 两份页面的索引都读出来，取并集；同一条目保留 id 较大的（视为较新） */
+async function readEntries() {
+  const lists = [];
+  for (const page of PAGES) {
+    try { lists.push(parseIndex(await readFile(page))); } catch { /* 页面缺失或格式不同就跳过 */ }
+  }
+  if (!lists.length) throw new Error('首页索引格式不兼容：找不到 files 列表');
+
+  const merged = new Map();
+  for (const list of lists) {
+    for (const entry of list) {
+      const key = decodeURIComponent(entry.path);
+      const previous = merged.get(key);
+      if (!previous || (entry.id || 0) > (previous.id || 0)) merged.set(key, entry);
+    }
+  }
+  const ok = lists.length === PAGES.length && lists.every((list) => sameList(list, lists[0]));
+  return { entries: [...merged.values()], lists, consistent: ok };
+}
+
 async function load() {
   const ref = await api('/git/ref/heads/' + BRANCH);
   const head = ref.object.sha;
@@ -143,7 +174,7 @@ async function load() {
   state.files = files;
   state.dirs = dirs;
 
-  const entries = parseIndex(await readFile('index.html'));
+  const { entries, consistent } = await readEntries();
   state.entries = entries;
   state.meta = new Map();
   for (const entry of entries) {
@@ -152,6 +183,18 @@ async function load() {
   }
 
   render();
+  return consistent;
+}
+
+/* 空闲时轮询：本地同步推送后自动跟上，不用手动点刷新（不打断正在进行的编辑） */
+async function poll() {
+  if (!state.token || state.busy || state.waiting) return;
+  const editing = ['editor', 'library-dialog'].some((id) => $(id).open);
+  if (editing) return;
+  try {
+    const ref = await api('/git/ref/heads/' + BRANCH);
+    if (ref.object.sha !== state.head) await load();
+  } catch { /* 网络抖动忽略，下次再试 */ }
 }
 
 /* ---------------- 视图数据 ---------------- */
@@ -280,6 +323,7 @@ function renderRows(paths) {
       return left - right || a.localeCompare(b, 'zh-CN', { numeric: true });
     });
 
+  state.listing = rows;
   const body = $('rows');
   body.replaceChildren();
 
@@ -314,6 +358,9 @@ function renderRows(paths) {
     const actions = document.createElement('div');
     actions.className = 'actions';
 
+    // 本地没有对应文件时（只在网页上建过），改名/删除要写进线上改动清单
+    // 让电脑端同步时也能落到本机；本地已有同名文件的操作保持一致。
+    actions.append(linkButton('在新标签打开', openUrl(path)));
     if (isMarkdown(path)) {
       actions.append(button('编辑', () => run(() => editFile(path), '正在读取…')));
     }
@@ -337,6 +384,16 @@ function button(text, handler, extraClass) {
   element.className = 'mini' + (extraClass ? ' ' + extraClass : '');
   element.textContent = text;
   element.addEventListener('click', handler);
+  return element;
+}
+
+function linkButton(text, href) {
+  const element = document.createElement('a');
+  element.className = 'mini';
+  element.href = href;
+  element.target = '_blank';
+  element.rel = 'noreferrer';
+  element.textContent = text;
   return element;
 }
 
@@ -446,8 +503,13 @@ async function commit(userChanges, message, options) {
   const created = await api('/git/commits', { message, tree: tree.sha, parents: [base] });
   await api('/git/refs/heads/' + BRANCH, { sha: created.sha, force: false }, 'PATCH');
 
-  await load();
-  status('已发布到 GitHub（' + created.sha.slice(0, 7) + '）。GitHub Pages 大约一分钟内更新。', 'ok');
+  const consistent = await load();
+  const pendingCount = Object.keys(JSON.parse(final['online-changes.json'] || '{}')).length;
+  const tail = pendingCount
+    ? '电脑端执行「立即同步知识库」后即可落到本机。'
+    : '电脑端下次同步无需处理。';
+  status('已发布到 GitHub（' + created.sha.slice(0, 7) + '）。' + tail, 'ok');
+  if (!consistent) status('已发布，但两份页面的索引还不一致，下次同步会自动校正。', 'warn');
   return created.sha;
 }
 
@@ -492,13 +554,13 @@ async function renameFile(path) {
 
 async function deleteFile(path) {
   const shown = path.slice(LIBRARY.length);
-  if (!window.confirm('从网站删除这个文件？\n\n' + shown + '\n\n下次电脑同步时，本地同名文件也会被删除。')) return;
+  if (!window.confirm('从网站删除这个文件？\n\n' + shown + '\n\n电脑端下次同步时，本地同名文件也会被删除。')) return;
   await commit({ [path]: null }, 'Delete ' + path.slice(path.lastIndexOf('/') + 1));
 }
 
 async function deleteLibrary(name) {
   const victims = allPaths().filter((path) => path.startsWith(LIBRARY + name + '/'));
-  if (!window.confirm('删除栏目「' + name + '」及其下的 ' + victims.length + ' 个文件？\n\n下次电脑同步也会删除本地对应文件。')) return;
+  if (!window.confirm('删除栏目「' + name + '」及其下的 ' + victims.length + ' 个文件？\n\n电脑端下次同步也会删除本地对应文件。')) return;
   if (!window.confirm('再确认一次：删除后只能靠 git 历史找回。真的继续？')) return;
   const changes = {};
   for (const path of victims) changes[path] = null;
@@ -671,6 +733,7 @@ $('library-cancel').addEventListener('click', () => $('library-dialog').close())
 
 (() => {
   $('open-site').href = siteBase;
+  setInterval(poll, POLL_MS);
   let saved = '';
   try { saved = localStorage.getItem(TOKEN_KEY) || ''; } catch { saved = ''; }
   if (saved) run(() => connect(saved), '正在用已保存的授权连接…');
