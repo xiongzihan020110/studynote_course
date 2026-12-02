@@ -1,8 +1,2 @@
 __pycache__/
 *.py[cod]
-
-# 本机凭据与临时抓取结果，绝不能进仓库
-utm-session.txt
-utm-credentials.json
-utm_login.html
-utm_cookies.txt
