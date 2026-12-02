@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import utm_login
 from utm_login import find_sesskey
-from utm_timeline import parse_timeline, pending_only, to_markdown
+from utm_timeline import parse_events, parse_timeline, pending_only, to_markdown
 
 START = '<!-- utm-todo:start -->'
 END = '<!-- utm-todo:end -->'
@@ -114,18 +114,14 @@ def main():
 
     activities = pending_only(parse_timeline(html))
     if not activities:
-        # AJAX 接口里可能还有 HTML 里没渲染出来的条目
+        # Moodle 4 的 Timeline 常由 AJAX 加载，HTML 里没有条目；走 web service 再试一次。
         sesskey = utm_login.find_sesskey(html)
         if sesskey:
             events = utm_login.fetch_timeline_api(cookie_path, sesskey)
-            for event in events:
-                title = event.get('name') or event.get('title') or ''
-                if not title:
-                    continue
-                activities.append({
-                    'date': event.get('timesort', '') and '',
-                    'title': title,
-                })
+            activities = pending_only(parse_events(events))
+        if not activities:
+            print('提示：页面里没找到带"提交/作答"按钮的条目。', file=sys.stderr)
+            print('      这可能表示确实没有未完成的作业，也可能是 Moodle 改了页面结构。', file=sys.stderr)
 
     print(f'抓到 {len(activities)} 项未完成作业。')
     for activity in activities:

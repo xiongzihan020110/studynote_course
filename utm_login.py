@@ -107,11 +107,25 @@ def fetch_timeline_api(cookie_path, sesskey):
         jar.load(ignore_discard=True, ignore_expires=True)
     except (FileNotFoundError, http.cookiejar.LoadError):
         return []
+    # Moodle 各版本的 Timeline web service 名字不一样，逐个试。
+    methods = (
+        'core_block_timeline_get_timeline_block_items',
+        'core_timeline_get_timeline',
+        'core_timeline_get_timeline_block_items',
+    )
+    for method in methods:
+        items = _call_ajax(opener, sesskey, method)
+        if items:
+            return items
+    return []
+
+
+def _call_ajax(opener, sesskey, method):
     url = (BASE + '/lib/ajax/service.php?sesskey=' + urllib.parse.quote(sesskey)
-           + '&info=' + urllib.parse.quote('core_block_timeline_get_timeline_block_items'))
+           + '&info=' + urllib.parse.quote(method))
     body = json.dumps([{
         'index': 0,
-        'methodname': 'core_block_timeline_get_timeline_block_items',
+        'methodname': method,
         'args': {},
     }]).encode('utf-8')
     request = urllib.request.Request(url, data=body, headers={
@@ -125,11 +139,19 @@ def fetch_timeline_api(cookie_path, sesskey):
         return []
     if not payload or payload[0].get('error'):
         return []
-    blocks = payload[0].get('data', {}).get('blocks', [])
+    data = payload[0].get('data') or {}
     items = []
-    for block in blocks:
-        for event in block.get('events', []):
-            items.append(event)
+    if isinstance(data, dict):
+        blocks = data.get('blocks') or []
+        for block in blocks:
+            for event in block.get('events', []) or []:
+                items.append(event)
+        if not items:
+            # 有些版本直接返回 events 数组
+            for event in data.get('events', []) or []:
+                items.append(event)
+    elif isinstance(data, list):
+        items.extend(item for item in data if isinstance(item, dict))
     return items
 
 

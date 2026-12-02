@@ -44,8 +44,9 @@ ACTION_WORDS = (
 )
 
 # 只保留还没做完的：这些按钮表示"还可以去交/去答"
-PENDING_ACTIONS = ('Attempt quiz now', 'Attempt the quiz', 'Add submission',
-                   'Submission status', 'Continue your submission')
+# 一律小写，因为页面上按钮文字的大小写可能各不相同。
+PENDING_ACTIONS = ('attempt quiz now', 'attempt the quiz', 'add submission',
+                   'submission status', 'continue your submission')
 
 COURSE_RE = re.compile(r'\b(MCST\d{4}-\d{2})\b')
 TAG_RE = re.compile(r'<[^>]+>')
@@ -147,7 +148,7 @@ def pending_only(activities):
     """Keep just the ones the student still has to act on."""
     result = []
     for activity in activities:
-        if activity.action in PENDING_ACTIONS:
+        if str(activity.action).lower() in PENDING_ACTIONS:
             result.append(activity)
     return result
 
@@ -165,3 +166,64 @@ def to_markdown(activities):
             parts.append(f"    {detail}")
         lines.append("\n".join(parts))
     return lines
+
+
+# ---------------- Moodle 4 的 AJAX 事件 ----------------
+
+# 只有"还没交、还没答"的才算待办。
+# 这些按钮文字一律小写，方便和页面上的原文直接比对。
+PENDING_COMPONENT = ('assign', 'quiz', 'lesson', 'h5p', 'workshop')
+DONE_WORDS = ('submitted', 'overdue', 'closed', 'graded', 'attempted')
+
+
+def parse_events(events):
+    """Turn the Timeline web-service events into Activity objects."""
+    activities = []
+    for event in events or []:
+        if not isinstance(event, dict):
+            continue
+        title = (event.get('name') or event.get('title') or '').strip()
+        if not title:
+            continue
+        description = (event.get('description') or '').strip()
+        # Moodle 4 的事件里，componentname 才是模块名（assign / quiz），
+        # component 通常只是 "core"。
+        component = (event.get('componentname') or event.get('component') or '').strip().lower()
+        if component.startswith('mod_'):
+            component = component[4:]
+        action = ''
+        labels = []
+        for link in event.get('actions', []) or []:
+            label = (link.get('name') or link.get('caption') or '').strip()
+            if label:
+                labels.append(label)
+        for label in labels:
+            if any(word in label.lower() for word in PENDING_ACTIONS):
+                action = label
+                break
+        if not action:
+            if labels:
+                # 有按钮，但都不是"提交/作答"，说明这件事已经做完了
+                continue
+            # 完全没给按钮：靠组件类型判断，只有作业和测验才算待办
+            if component in PENDING_COMPONENT:
+                action = 'Add submission' if component == 'assign' else 'Attempt quiz now'
+            else:
+                continue
+        overdue = bool(event.get('overdue')) or 'overdue' in str(event.get('timelabel', '')).lower()
+        course = ''
+        course_match = COURSE_RE.search(description) or COURSE_RE.search(title)
+        if course_match:
+            course = course_match.group(1)
+        timelabel = (event.get('timelabel') or '').strip()
+        activities.append(Activity(
+            date=timelabel,
+            title=title,
+            description=description,
+            kind='assignment' if component == 'assign' else ('quiz' if component == 'quiz' else component),
+            action=action,
+            course=course,
+            overdue=overdue,
+            raw=title,
+        ))
+    return activities

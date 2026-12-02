@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from utm_todo_sync import apply_section, build_section
-from utm_timeline import parse_timeline, pending_only, to_markdown
+from utm_timeline import parse_events, parse_timeline, pending_only, to_markdown
 
 YOUR_OWN = """- [x] 1053ppt
 - [ ] 1063的2人小组作业
@@ -98,6 +98,43 @@ def main():
     lines = to_markdown(pending)
     ok &= check('生成的行都是未完成状态', all(line.startswith('- [ ]') for line in lines))
     ok &= check('逾期项有标记', any('已逾期' in line for line in lines))
+
+    # 8. Moodle 4 的 AJAX 事件结构
+    events = [
+        {
+            'name': '2.50 - 3.20 PM: Self-evaluation: Business Reporting',
+            'description': 'Quiz requires action - MCST1013-01 KEPINTARAN',
+            'component': 'core', 'componentname': 'quiz', 'overdue': True,
+            'timelabel': '23:30',
+            'actions': [{'name': 'Attempt quiz now', 'url': '/mod/quiz/view.php?id=1'}],
+        },
+        {
+            'name': 'Assignment 1b - Chapter 2',
+            'description': 'Assignment is due - MCST1023-01 PENGATURCARAAN',
+            'component': 'core', 'componentname': 'assign', 'overdue': False,
+            'timelabel': '23:59',
+            'actions': [{'name': 'Add submission', 'url': '/mod/assign/view.php?id=2'}],
+        },
+        {
+            'name': 'Completed assignment',
+            'description': 'MCST1013-01 done',
+            'component': 'core', 'componentname': 'assign',
+            'timelabel': '10:00',
+            'actions': [{'name': 'View submission', 'url': '/mod/assign/view.php?id=3'}],
+        },
+    ]
+    parsed_events = parse_events(events)
+    pending_events = pending_only(parsed_events)
+    ok &= check('JSON 里只留未完成的 2 条', len(pending_events) == 2)
+    ok &= check('已提交的那条被排除',
+                not any('Completed' in a.title for a in pending_events))
+    ok &= check('JSON 认出测验类型', any(a.kind == 'quiz' for a in pending_events))
+    ok &= check('JSON 认出作业类型', any(a.kind == 'assignment' for a in pending_events))
+    ok &= check('JSON 认出逾期', any(a.overdue for a in pending_events))
+    ok &= check('JSON 认出课程代码', any(a.course == 'MCST1013-01' for a in pending_events))
+    ok &= check('JSON 保留时间', any(a.date == '23:59' for a in pending_events))
+    ok &= check('JSON 生成的行是未完成', all(line.startswith('- [ ]')
+                for line in to_markdown(pending_events)))
 
     print()
     print('全部通过' if ok else '有失败项')
