@@ -224,20 +224,20 @@ if git("rev-list", "--count", "origin/main..HEAD") != "0":
     git("push", "origin", "HEAD:main")
 
 # 本机同步心跳：网页端据 sync-status.json 判断桌面端是否已经跟上。
-# 只在内容有变化时写文件，避免每次空跑都产生一次没有意义的提交。
+# 注意要记录"全部推送完成之后"的 HEAD：心跳文件本身会产生一个新提交，
+# 如果记的是写心跳之前的 HEAD，网页端每次都会看到差一个提交，误报"待同步"。
 try:
-    head = git("rev-parse", "HEAD")
+    import datetime
     old_status = repo / "sync-status.json"
     previous = json.loads(old_status.read_text(encoding="utf-8")) if old_status.exists() else {}
-    if previous.get("commit") != head:
-        import datetime
-        now = datetime.datetime.now(datetime.timezone.utc).astimezone()
-        status = {
-            "commit": head,
-            "syncedAt": now.isoformat(timespec="seconds"),
-            "files": len(entries),
-            "source": source.name,
-        }
+    now = datetime.datetime.now(datetime.timezone.utc).astimezone()
+    status = {
+        "commit": git("rev-parse", "HEAD"),
+        "syncedAt": now.isoformat(timespec="seconds"),
+        "files": len(entries),
+        "source": source.name,
+    }
+    if previous.get("syncedAt") != status["syncedAt"]:
         old_status.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n",
                               encoding="utf-8", newline="\n")
         git("add", "--", "sync-status.json")

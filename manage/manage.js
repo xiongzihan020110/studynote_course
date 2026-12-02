@@ -87,31 +87,82 @@ function status(message, kind) {
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-/* 本机同步脚本每次跑完都会把当前 main 提交写进 sync-status.json：
-   只要它的 commit 已经不是最新的 main，就说明电脑端的知识库还差一次同步。 */
+/* 本机同步脚本每次跑完都会把当前 main 提交写进 sync-status.json。
+   判断"待同步"不能直接比提交号：心跳文件本身就是一个提交，两边永远差一格。
+   正确做法是看 main 和心跳 commit 之间差了什么文件——
+   差异只有心跳文件，说明内容早就同步完了。 */
 async function readSyncStatus() {
   const sha = state.files.get(SYNC_STATUS);
-  if (!sha) return { known: false, text: '' };
+  if (!sha) return { known: false, behind: false, text: '' };
   let data = {};
   try {
     data = JSON.parse(await readFile(SYNC_STATUS));
   } catch {
-    return { known: false, text: '' };
+    return { known: false, behind: false, text: '' };
   }
   const when = data.syncedAt
     ? new Date(data.syncedAt).toLocaleString('zh-CN', { hour12: false })
     : '未知时间';
-  const behind = Boolean(data.commit) && Boolean(state.head) && data.commit !== state.head;
+  const base = data.commit;
+  const behind = await isBehind(base);
   return {
     known: true,
     behind,
-    commit: data.commit,
-    text: '电脑端本机 ' + when + ' 已同步（' + String(data.commit || '').slice(0, 7) + '）'
+    commit: base,
+    text: '电脑端本机 ' + when + ' 已同步（' + String(base || '').slice(0, 7) + '）'
   };
 }
 
-/* 等电脑端跟上：本机开着的时候每分钟会自己核对一次 main，通常不到一分钟就落地。
-   等到了就直接刷新列表；等不到就说明电脑关机或没开同步，提示手动执行一次。 */
+/* main 相对心跳 commit 多了哪些内容？只算知识库真正关心的文件，
+   心跳文件、脚本和站点基础设施不计入。 */
+const CONTENT_PREFIX = 'knowledge-base/';
+async function isBehind(base) {
+  if (!base || !state.head) return false;
+  if (base === state.head) return false;
+  // 比较两个 commit 的知识库内容：一样就说明本机已经跟上（差异只是心跳等辅助文件）。
+  const differs = await contentDiffers(base, state.head);
+  if (differs !== null) return differs;
+  // 查不到树结构时的保守判断：看 main 这次提交有没有动过知识库内容。
+  try {
+    const commit = await api('/git/commits/' + state.head);
+    const files = Array.isArray(commit.files) ? commit.files : [];
+    return files.some((file) => file.filename && file.filename.startsWith(CONTENT_PREFIX)
+      && file.filename !== SYNC_STATUS);
+  } catch {
+    return true;
+  }
+}
+
+/* 直接比较两份 commit 的知识库目录树：内容一致返回 false，确实不同返回 true，
+   查不到就返回 null，让调用方换一种判断方式。 */
+async function contentDiffers(base, head) {
+  try {
+    const left = await api('/git/trees/' + base + '?recursive=1');
+    const right = await api('/git/trees/' + head + '?recursive=1');
+    const pick = (tree) => {
+      const map = new Map();
+      for (const item of tree.tree || []) {
+        if (item.type === 'blob' && item.path.startsWith(CONTENT_PREFIX) && item.path !== SYNC_STATUS) {
+          map.set(item.path, item.sha);
+        }
+      }
+      return map;
+    };
+    const a = pick(left);
+    const b = pick(right);
+    if (a.size !== b.size) return true;
+    for (const [path, sha] of a) {
+      if (b.get(path) !== sha) return true;
+    }
+    return false;
+  } catch {
+    return null;
+  }
+}
+
+/* 等电脑端跟上：本机开着的时候每 15 分钟会自己核对一次 main。
+   判据是"知识库内容是否一致"，而不是提交号是否相同——
+   main 因为心跳提交而前进，不代表本机内容没同步。 */
 async function waitForLocalSync() {
   const started = Date.now();
   while (Date.now() - started < SYNC_WAIT_MS) {
@@ -119,8 +170,7 @@ async function waitForLocalSync() {
     try {
       const ref = await api('/git/ref/heads/' + BRANCH);
       if (ref.object.sha !== state.head) {
-        await load();
-        return '电脑端已经跟上：网站和本机都是最新。';
+        await load();                      // main 前进了，重新读最新状态
       }
       const heartbeat = await readSyncStatus();
       if (heartbeat.known && !heartbeat.behind) {
