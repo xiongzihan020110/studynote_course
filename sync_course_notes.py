@@ -85,6 +85,26 @@ def git(*command):
         raise SystemExit(result.returncode)
     return result.stdout.strip()
 
+def repair_index(entries):
+    """Keep every entry both pages know about, so one page's stale list cannot
+    drop a note that the other page (or the management page) just added."""
+    merged = {}
+    for page in pages:
+        match = pattern.search(page.read_text(encoding="utf-8"))
+        if not match:
+            continue
+        for entry in json.loads(match.group(2)):
+            key = unquote(entry["path"])
+            known = merged.get(key)
+            if known is None or (entry.get("id") or 0) > (known.get("id") or 0):
+                merged[key] = entry
+    result = [merged.get(unquote(entry["path"])) or entry for entry in entries]
+    seen = {unquote(entry["path"]) for entry in result}
+    for key, entry in merged.items():
+        if key not in seen:
+            result.append(entry)
+    return result
+
 if not args.check:
     if git("status", "--porcelain"):
         raise SystemExit("The sync checkout has pending changes. Review them before retrying.")
@@ -151,6 +171,7 @@ tracked = git("-c", "core.quotepath=false", "ls-files", "-z", "--", "knowledge-b
 stale = sorted(repo / name for name in tracked.split("\0")
                if name and repo / name not in expected | protected)
 
+entries = repair_index(entries)
 index = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 folder_index = json.dumps(folders, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 old_covers = cover_pattern.search(home)
