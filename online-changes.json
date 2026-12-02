@@ -1,10 +1,14 @@
 {
   "knowledge-base/马来西亚-数据科学硕士/待办事项/.gitkeep": {
     "base": null,
-    "deleted": false
+    "deleted": true
   },
   "knowledge-base/马来西亚-数据科学硕士/待办事项/待办.md": {
     "base": null,
-    "deleted": false
+    "deleted": true
+  },
+  "knowledge-base/马来西亚-数据科学硕士/待办事项/": {
+    "directory": true,
+    "deleted": true
   }
 }
