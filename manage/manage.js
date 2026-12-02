@@ -22,6 +22,8 @@ const PUBLISHED = 'https://xiongzihan020110.github.io/studynote_course/';
 const GROUPS = { '1023': 'python', '1043': 'writing', '1063': 'statistics' };
 const MAX_FILE = 15 * 1024 * 1024;
 const POLL_MS = 60000;   // 空闲时每分钟核对一次 main 是否被本地同步改动
+const SYNC_STATUS = 'sync-status.json';   // 本机同步脚本每次跑完写的心跳
+const SYNC_WAIT_MS = 75000;               // 等一下：本机开着的时候，一分钟内会自己跟上
 
 const $ = (id) => document.getElementById(id);
 
@@ -79,6 +81,58 @@ function status(message, kind) {
   bar.textContent = message || '';
   bar.dataset.kind = kind || '';
   bar.hidden = !message;
+}
+
+/* ---------------- 本机同步状态 ---------------- */
+
+const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/* 本机同步脚本每次跑完都会把当前 main 提交写进 sync-status.json：
+   只要它的 commit 已经不是最新的 main，就说明电脑端的知识库还差一次同步。 */
+async function readSyncStatus() {
+  const sha = state.files.get(SYNC_STATUS);
+  if (!sha) return { known: false, text: '' };
+  let data = {};
+  try {
+    data = JSON.parse(await readFile(SYNC_STATUS));
+  } catch {
+    return { known: false, text: '' };
+  }
+  const when = data.syncedAt
+    ? new Date(data.syncedAt).toLocaleString('zh-CN', { hour12: false })
+    : '未知时间';
+  const behind = Boolean(data.commit) && Boolean(state.head) && data.commit !== state.head;
+  return {
+    known: true,
+    behind,
+    commit: data.commit,
+    text: '电脑端本机 ' + when + ' 已同步（' + String(data.commit || '').slice(0, 7) + '）'
+  };
+}
+
+/* 等电脑端跟上：本机开着的时候每分钟会自己核对一次 main，通常不到一分钟就落地。
+   等到了就直接刷新列表；等不到就说明电脑关机或没开同步，提示手动执行一次。 */
+async function waitForLocalSync() {
+  const started = Date.now();
+  while (Date.now() - started < SYNC_WAIT_MS) {
+    await sleep(5000);
+    try {
+      const ref = await api('/git/ref/heads/' + BRANCH);
+      if (ref.object.sha !== state.head) {
+        await load();
+        return '电脑端已经跟上：网站和本机都是最新。';
+      }
+      const heartbeat = await readSyncStatus();
+      if (heartbeat.known && !heartbeat.behind) {
+        await load();
+        return '电脑端已经跟上：网站和本机都是最新。';
+      }
+    } catch { /* 网络抖动，继续等 */ }
+  }
+  const heartbeat = await readSyncStatus();
+  return heartbeat.behind
+    ? '电脑端还差一次同步：在 Obsidian 执行命令「立即同步知识库」，或等下次自动同步。'
+    : '没等到电脑端同步：确认这台电脑开着，再在 Obsidian 执行「立即同步知识库」。';
 }
 
 /* ---------------- GitHub API ---------------- */
@@ -193,7 +247,11 @@ async function poll() {
   if (editing) return;
   try {
     const ref = await api('/git/ref/heads/' + BRANCH);
-    if (ref.object.sha !== state.head) await load();
+    if (ref.object.sha !== state.head) {
+      await load();
+    } else {
+      await renderSyncLabel();
+    }
   } catch { /* 网络抖动忽略，下次再试 */ }
 }
 
@@ -254,6 +312,29 @@ function render() {
   renderRows(paths);
   $('head-label').hidden = !state.head;
   $('head-label').textContent = state.head ? 'main@' + state.head.slice(0, 7) : '';
+  renderSyncLabel();
+}
+
+/* 顶栏那行小字：直接告诉用户本机是不是已经跟上了 */
+async function renderSyncLabel() {
+  const box = $('sync-label');
+  if (!box) return;
+  if (!state.head) {
+    box.hidden = true;
+    return;
+  }
+  const heartbeat = await readSyncStatus();
+  if (!heartbeat.known) {
+    box.hidden = false;
+    box.dataset.kind = 'warn';
+    box.textContent = '电脑端还没同步过';
+    box.title = '执行一次本机同步后，这里会显示电脑端的最新同步时间';
+    return;
+  }
+  box.hidden = false;
+  box.dataset.kind = heartbeat.behind ? 'warn' : 'ok';
+  box.textContent = heartbeat.behind ? '电脑端待同步' : '电脑端已同步';
+  box.title = heartbeat.text;
 }
 
 function renderLibraries(paths) {
@@ -506,11 +587,25 @@ async function commit(userChanges, message, options) {
   const consistent = await load();
   const pendingCount = Object.keys(JSON.parse(final['online-changes.json'] || '{}')).length;
   const tail = pendingCount
-    ? '电脑端执行「立即同步知识库」后即可落到本机。'
+    ? '正在等电脑端同步到本机，点「刷新」可以主动催一次。'
     : '电脑端下次同步无需处理。';
   status('已发布到 GitHub（' + created.sha.slice(0, 7) + '）。' + tail, 'ok');
   if (!consistent) status('已发布，但两份页面的索引还不一致，下次同步会自动校正。', 'warn');
+  if (pendingCount) setTimeout(waitInBackground, 0);
   return created.sha;
+}
+
+/* 提交后不等用户点刷新：后台盯着电脑端，跟上了就把列表刷成最新 */
+let waitingSync = false;
+async function waitInBackground() {
+  if (waitingSync || state.busy) return;
+  waitingSync = true;
+  try {
+    const note = await waitForLocalSync();
+    status(note, note.startsWith('电脑端已经跟上') ? 'ok' : 'warn');
+  } finally {
+    waitingSync = false;
+  }
 }
 
 /* ---------------- 操作 ---------------- */
@@ -636,7 +731,14 @@ $('logout').addEventListener('click', () => {
   location.reload();
 });
 
-$('refresh').addEventListener('click', () => run(() => load(), '正在刷新…'));
+/* 点「刷新」不只是重读页面：先把本机同步催上来，再重新加载列表。
+   本机开着时一分钟内会自动核对 main，所以这里等一下就能看到本地也更新了。 */
+$('refresh').addEventListener('click', () => run(async () => {
+  status('正在核对电脑端…');
+  const note = await waitForLocalSync();
+  await load();
+  status(note, note.startsWith('电脑端已经跟上') ? 'ok' : 'warn');
+}, '正在刷新…'));
 
 $('search').addEventListener('input', (event) => {
   state.view.search = event.target.value;

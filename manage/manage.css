@@ -40,6 +40,12 @@ code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;background:#
 .dot{width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(224,178,60,.22)}
 .bar-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .head-label{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.sync-label{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;white-space:nowrap;cursor:help}
+.sync-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.sync-label[data-kind="ok"]{color:var(--accent);border-color:#bcd8cd;background:#eef7f3}
+.sync-label[data-kind="ok"]::before{background:var(--accent)}
+.sync-label[data-kind="warn"]{color:var(--danger);border-color:#e8c6bd;background:#fbeeea}
+.sync-label[data-kind="warn"]::before{background:var(--danger)}
 
 /* ---------- 通用控件 ---------- */
 main{max-width:1220px;margin:0 auto;padding:26px 20px}
