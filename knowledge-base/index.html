@@ -229,7 +229,7 @@ window.addEventListener("DOMContentLoaded",()=>{
   list.replaceChildren();side.replaceChildren();reader.replaceChildren();
   download.hidden=!note;
   const direct=files.filter(file=>file.folder===path);
-  const notes=direct.filter(file=>!isAttachment(file)).sort((a,b)=>sortNames(a.title,b.title));
+  const notes=direct.filter(file=>!isAttachment(file)&&file.title!=="作业备忘录.md").sort((a,b)=>sortNames(a.title,b.title));
   renderPager(note,notes);
   const attachments=files.filter(file=>isAttachment(file)&&(path?file.relative.startsWith(path+"/"):file.folder==="")).sort((a,b)=>sortNames(a.relative,b.relative));
   side.hidden=!attachments.length;
