@@ -51,3 +51,19 @@ $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive
 Register-ScheduledTask -TaskName 'Studynote Course Sync' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
 Write-Output "Scheduled daily at 22:00 local time for $user. Log: $logDir"
+
+# 开机（登录）补跑：22:00 时机器没开就当天漏掉了，登录后立刻补一次。
+# 补跑脚本自己判断"今天是否已经同步过"，同步过就跳过，不会重复跑。
+$catchUp = Join-Path $PSScriptRoot 'Catch-UpSync.ps1'
+if (Test-Path -LiteralPath $catchUp) {
+    # 用 powershell -WindowStyle Hidden 直接跑，不走 wscript（安全策略会拦 wscript.exe）。
+    $startupArguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}" -Source "{1}" -Python "{2}" -Git "{3}"' -f $catchUp,$Source,$Python,$Git
+    $startupAction = New-ScheduledTaskAction -Execute $exe -Argument $startupArguments
+    $startupTrigger = New-ScheduledTaskTrigger -AtLogOn -User $user
+    $startupTrigger.Delay = 'PT1M'
+    $startupSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+    Register-ScheduledTask -TaskName 'Studynote Course Catch-Up' -Action $startupAction -Trigger $startupTrigger -Settings $startupSettings -Principal $principal -Force | Out-Null
+    Write-Output "Registered 'Studynote Course Catch-Up' (runs 1 minute after logon, skipped if today already synced)."
+} else {
+    Write-Output "Skip catch-up task: $catchUp is missing."
+}
