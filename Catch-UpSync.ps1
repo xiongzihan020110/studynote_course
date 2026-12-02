@@ -46,8 +46,11 @@ try {
 
 $sync = Join-Path $PSScriptRoot 'sync_course_notes.py'
 foreach ($wait in @(0, 1, 2, 4, 8, 16)) {
-    if ($wait) { Start-Sleep -Minutes $wait }
+    if ($wait) { Start-Sleep -Seconds ($wait * 60) }
     Write-Log 'Catch-up sync started'
+    # git 会把 fetch/push 的进度写到 stderr，Stop 模式会把它当成异常直接中断，
+    # 所以跑同步这一段必须放开为 Continue，退出码看 $LASTEXITCODE。
+    $ErrorActionPreference = 'Continue'
     $out = Join-Path $env:TEMP ('studynote-catchup-{0}.log' -f $PID)
     & $Python $sync $Source --git $Git 2>&1 |
         ForEach-Object { $_.ToString() } |
