@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>知识库管理</title>
+<link rel="stylesheet" href="manage.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <span class="brand"><span class="dot" aria-hidden="true"></span>知识库管理</span>
+    <div class="bar-actions">
+      <span class="head-label" id="head-label" hidden></span>
+      <a class="ghost" id="open-site" href="../" target="_blank" rel="noreferrer">查看网站</a>
+      <button class="ghost" id="refresh" type="button" disabled>刷新</button>
+      <button class="ghost" id="logout" type="button" hidden>退出</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="card" id="login">
+    <h1>连接 GitHub 仓库</h1>
+    <p class="muted">这个页面直接读写 <code>xiongzihan020110/studynote_course</code>。<br>
+      请粘贴一个只授权该仓库、权限为 <strong>Contents: Read and write</strong> 的 Fine-grained token。</p>
+    <label class="field">访问令牌
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    </label>
+    <p class="row">
+      <button class="primary" id="connect" type="button">连接</button>
+      <span class="muted small">令牌只存在这个浏览器的 localStorage 里，不会发送到 GitHub 以外的地址。</span>
+    </p>
+    <p class="warn" id="login-error" hidden></p>
+  </section>
+
+  <div id="app" hidden>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="card">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="搜索标题或路径" aria-label="搜索">
+        <select id="filter" aria-label="按类型筛选">
+          <option value="all">全部文件</option>
+          <option value="md">仅笔记</option>
+          <option value="asset">仅附件</option>
+        </select>
+        <span class="grow"></span>
+        <button id="new-note" type="button">新建笔记</button>
+        <button id="new-library" type="button">新建栏目</button>
+        <button id="upload" type="button">上传文件</button>
+        <input id="file" type="file" multiple hidden>
+      </div>
+
+      <div class="split">
+        <aside id="libraries" aria-label="栏目"></aside>
+        <div class="list">
+          <p class="empty" id="empty" hidden>没有匹配的内容。</p>
+          <table id="table">
+            <thead>
+              <tr><th>名称</th><th class="col-type">类型</th><th class="col-actions">操作</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<dialog id="editor">
+  <div class="dialog-body">
+    <h2 id="editor-title">编辑笔记</h2>
+    <label class="field">文件名<input id="editor-name" spellcheck="false" autocomplete="off"></label>
+    <label class="field">内容<textarea id="editor-text" spellcheck="false"></textarea></label>
+    <p class="row">
+      <button class="primary" id="editor-save" type="button">保存并发布</button>
+      <button id="editor-cancel" type="button">取消</button>
+      <span class="muted small">保存后会直接提交到 main，GitHub Pages 一分钟内更新。</span>
+    </p>
+    <p class="warn" id="editor-error" hidden></p>
+  </div>
+</dialog>
+
+<dialog id="library-dialog">
+  <div class="dialog-body">
+    <h2>新建栏目</h2>
+    <label class="field">栏目名称<input id="library-name" maxlength="100" spellcheck="false" autocomplete="off" placeholder="例如：1073 机器学习"></label>
+    <p class="row">
+      <button class="primary" id="library-create" type="button">创建并发布</button>
+      <button id="library-cancel" type="button">取消</button>
+    </p>
+    <p class="warn" id="library-error" hidden></p>
+  </div>
+</dialog>
+
+<div id="status" role="status" hidden></div>
+
+<script src="manage.js"></script>
+</body>
+</html>

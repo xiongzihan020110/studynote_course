@@ -283,5 +283,9 @@ window.addEventListener("DOMContentLoaded",()=>{
  fetch(new URL(prefix+'../library-covers.json',location.href),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(c=>{libraryCovers=c;if(!location.hash||location.hash==='#')folderCards("",get("search").value.trim().toLowerCase());}).catch(()=>{});
 
 });
-</script></body></html>
+</script><style>
+.admin-entry{position:fixed;right:18px;bottom:18px;z-index:60;display:none;align-items:center;padding:9px 16px;border-radius:999px;font:600 13px/1 Inter,"Microsoft YaHei",sans-serif;letter-spacing:.06em;text-decoration:none;color:#2a2620;background:rgba(246,238,219,.94);border:1px solid rgba(42,38,32,.16);box-shadow:0 8px 22px rgba(30,24,12,.22);transition:transform .15s,background .15s}body.home .admin-entry{display:inline-flex}.admin-entry:hover{background:#fff;transform:translateY(-2px)}@media (max-width:520px){.admin-entry{right:12px;bottom:12px;padding:8px 13px}}
+</style>
+<a class="admin-entry" href="./manage/" title="进入管理页面" aria-label="管理页面">管理</a>
+</body></html>
 
