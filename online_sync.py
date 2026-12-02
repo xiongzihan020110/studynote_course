@@ -51,7 +51,16 @@ def apply_online(repo, source, published_folder, check=False):
         current_hash = blob_hash(current, markdown)
         if current_hash == blob_hash(desired, markdown):
             continue
-        if local.is_dir() or current_hash != change.get('base'):
+        base = change.get('base')
+        # base 为 null 表示"网页端建这个文件时本机还没有它"。
+        # 如果那时本机确实不存在，就允许落地；如果那时已经存在（后来被本机改过），
+        # 说明两边都动过同一个文件，必须报冲突，不能悄悄覆盖。
+        if base is None:
+            if current is not None:
+                raise ValueError('Online/local conflict: ' + str(relative) + '. Keep the desired version in Obsidian, then resolve this pending online edit before retrying.')
+        elif current_hash != base:
+            raise ValueError('Online/local conflict: ' + str(relative) + '. Keep the desired version in Obsidian, then resolve this pending online edit before retrying.')
+        if local.is_dir():
             raise ValueError('Online/local conflict: ' + str(relative) + '. Keep the desired version in Obsidian, then resolve this pending online edit before retrying.')
         plan.append((local, current, desired))
     for directory in directories:
