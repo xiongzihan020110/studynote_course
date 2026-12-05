@@ -395,8 +395,10 @@ function linksOf(markdown,notePath){
  const re=/!?\[\[([^\]\r\n]+)\]\]/g;
  let match;
  while((match=re.exec(markdown))){
-  const resolved=resolveNote(match[1],notePath);
-  if(resolved)targets.add(decodePath(resolved.file));
+  try{
+   const resolved=resolveNote(match[1],notePath);
+   if(resolved&&resolved.file)targets.add(decodePath(resolved.file));
+  }catch(e){/* 单条链接解析失败不影响整体 */}
  }
  return targets;
 }
@@ -406,8 +408,7 @@ function backlinksOf(decodedPath){
  for(const [path,text] of noteTexts){
   if(path===decodedPath)continue;
   if(!outgoingMap.has(path)){
-   const noteFolder=path.slice(0,path.lastIndexOf("/")+1);
-   outgoingMap.set(path,linksOf(text,noteFolder));
+   outgoingMap.set(path,linksOf(text,path));
   }
   if(outgoingMap.get(path).has(decodedPath)){
    const file=noteByPath(path);
