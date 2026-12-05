@@ -58,3 +58,22 @@
 .backlinks li{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
 .backlinks li:hover{border-color:var(--accent)}
 .backlinks .backlink-context{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.5}
+
+/* ---- 源文件下载（标签样式，跟随内容流） ---- */
+.file-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#e1e5dc)}
+.file-tags-label{font-size:.85rem;font-weight:600;color:var(--muted,#56645b)}
+.file-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border:1px solid var(--line,#e1e5dc);border-radius:999px;font-size:.82rem;color:var(--ink,#242923);text-decoration:none;background:rgba(127,127,127,.07);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-tag:hover{border-color:var(--accent,var(--green,#305743))}
+.file-tag-badge{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:999px}
+.file-tag-badge.md{background:#e3efe7;color:#2e7d4f}
+.file-tag-badge.pdf{background:#f7e3e0;color:#a8452c}
+.file-tag-badge.img{background:#e6ecf7;color:#3f5f9e}
+.file-tag-badge.zip{background:#f3e8fb;color:#7d3fa8}
+.file-tag-badge.xls{background:#e6f4ea;color:#1e7d3c}
+.file-tag-badge.doc{background:#e8f0fb;color:#2c5aa0}
+.file-tag-badge.media{background:#fdf1e0;color:#a86a1f}
+.file-tag-badge.file{background:rgba(127,127,127,.14);color:var(--muted,#56645b)}
+
+/* ---- 数学公式（KaTeX） ---- */
+.obs-math-inline{display:inline-block;padding:0 2px}
+.obs-math-block{margin:.8em 0;overflow-x:auto;overflow-y:hidden;text-align:center}

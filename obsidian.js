@@ -6,10 +6,21 @@
 const imagePath=/\.(?:png|jpe?g|gif|webp|avif|svg|bmp|ico)$/i;
 const BACKUP_PATTERN=/(\.(?:src\.)?sha256|\.(?:bak|tmp|backup|old|orig)$|~$)/i;
 
+/* ---------------- 页面索引注入 ----------------
+   页面把 files/prefix 声明在闭包里，obsidian.js 拿不到全局变量，
+   必须由页面设置 window.ObsidianKitData={files,prefix}（见两个 index.html） */
+const ctx={files:[],prefix:""};
+function syncCtx(){
+ const data=window.ObsidianKitData;
+ if(data){ctx.files=data.files||[];ctx.prefix=data.prefix||"";}
+ else if(typeof files!=="undefined"){ctx.files=files;ctx.prefix=prefix;}
+}
+
 /* ---------------- 索引工具 ---------------- */
 
 function allNotes(){
- return (typeof files!=="undefined"?files:[]).filter(function(file){
+ syncCtx();
+ return ctx.files.filter(function(file){
   return /\.md$/i.test(file.path)&&!/^index\.html?$/i.test(file.title);
  });
 }
@@ -48,7 +59,8 @@ const escapeHtml=text=>String(text).replace(/[&<>"']/g,function(c){
 });
 
 function findAttachment(name,noteFolder){
- const candidates=(typeof files!=="undefined"?files:[]).filter(function(file){
+ syncCtx();
+ const candidates=ctx.files.filter(function(file){
   const path=decodePath(file);
   return path===name||path.endsWith("/"+name);
  });
@@ -58,6 +70,9 @@ function findAttachment(name,noteFolder){
 }
 
 function renderMarkdown(markdown,note){
+ syncCtx();
+ /* Obsidian 的 YAML front matter（--- 包裹的元数据）不参与正文渲染 */
+ markdown=markdown.replace(/^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/,"\n");
  const notePath=decodeURIComponent(note.path);
  const noteFolder=notePath.slice(0,notePath.lastIndexOf("/")+1);
  const parser=new marked.Marked({extensions:[
@@ -86,7 +101,7 @@ function renderMarkdown(markdown,note){
    renderer(token){
     if(token.kind==="image"){
      const img=document.createElement("img");
-     img.src=new URL(prefix+token.path,location.href).href;
+     img.src=new URL(ctx.prefix+token.path,location.href).href;
      img.alt="";img.loading="lazy";
      return img.outerHTML;
     }
@@ -99,18 +114,113 @@ function renderMarkdown(markdown,note){
    }
   }
  ]});
- const fragment=DOMPurify.sanitize(parser.parse(escapeWikiPipesInTables(preprocessCallouts(markdown))),{USE_PROFILES:{html:true},RETURN_DOM_FRAGMENT:true});
+ const fragment=DOMPurify.sanitize(parser.parse(escapeWikiPipesInTables(preprocessMath(preprocessCallouts(markdown)))),{USE_PROFILES:{html:true},RETURN_DOM_FRAGMENT:true});
+ restoreMath(fragment);
  for(const img of fragment.querySelectorAll("img[src]")){
   const src=img.getAttribute("src");
-  if(!/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(src))img.src=new URL(src,new URL(prefix+note.path,location.href)).href;
+  if(!/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(src))img.src=new URL(src,new URL(ctx.prefix+note.path,location.href)).href;
  }
  for(const anchor of fragment.querySelectorAll("a[href]")){
   const href=anchor.getAttribute("href");
   if(href&&!/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(href)){
-   anchor.href=new URL(href,new URL(prefix+note.path,location.href)).href;
+   anchor.href=new URL(href,new URL(ctx.prefix+note.path,location.href)).href;
   }
  }
  return fragment;
+}
+
+/* ---------------- 数学公式（KaTeX） ----------------
+   预处理把 $...$ / $$...$$ 换成唯一占位符（避免 marked 与表格竖线破坏公式），
+   DOM 建好后把占位符替换为 KaTeX 渲染结果；KaTeX 从 CDN 懒加载。 */
+
+let mathSeq=0;
+const mathMeta=new Map();   // key -> {display, tex}
+
+function preprocessMath(markdown){
+ return markdown
+  .replace(/\$\$([\s\S]+?)\$\$/g,function(all,tex){
+   const key="k"+(++mathSeq);
+   mathMeta.set(key,{display:true,tex:tex.trim()});
+   return "%%OBMATH-"+key+"%%";
+  })
+  .replace(/\$(?!\s)((?:[^$\n\\]|\\.)+?)(?!\s)\$/g,function(all,tex){
+   const key="k"+(++mathSeq);
+   mathMeta.set(key,{display:false,tex:tex});
+   return "%%OBMATH-"+key+"%%";
+  });
+}
+
+let katexPromise=null;
+function loadKatex(){
+ if(!katexPromise){
+  katexPromise=new Promise(function(resolve,reject){
+   const css=document.createElement("link");
+   css.rel="stylesheet";
+   css.href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";
+   document.head.append(css);
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js";
+   script.onload=function(){resolve(window.katex);};
+   script.onerror=function(){reject(Error("katex load failed"));};
+   document.head.append(script);
+  }).catch(function(){katexPromise=null;return null;});
+ }
+ return katexPromise;
+}
+
+function renderMathNode(root){
+ if(!window.katex)return false;
+ let done=false;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+ const targets=[];
+ for(let node=walker.nextNode();node;node=walker.nextNode()){
+  if(/%%OBMATH-\w+%%/.test(node.textContent))targets.push(node);
+ }
+ for(const node of targets){
+  const parts=node.textContent.split(/(%%OBMATH-\w+%%)/);
+  const frag=document.createDocumentFragment();
+  let replaced=false;
+  for(const part of parts){
+   const match=/^%%OBMATH-(\w+)%%$/.exec(part);
+   if(!match){frag.append(document.createTextNode(part));continue;}
+   const meta=mathMeta.get(match[1]);
+   if(!meta){frag.append(document.createTextNode(part));continue;}
+   const holder=document.createElement(meta.display?"div":"span");
+   holder.className=meta.display?"obs-math-block":"obs-math-inline";
+   try{
+    window.katex.render(meta.tex,holder,{displayMode:meta.display,throwOnError:false});
+    replaced=true;
+   }catch(e){
+    holder.textContent=meta.tex;
+   }
+   frag.append(holder);
+  }
+  if(replaced){
+   node.parentNode.replaceChild(frag,node);
+   done=true;
+  }
+ }
+ return done;
+}
+
+function restoreMath(root){
+ /* KaTeX 已就绪：直接把占位符替换成公式；未就绪：加载完成后替换，失败则还原原文 */
+ if(window.katex){renderMathNode(root);return Promise.resolve();}
+ return loadKatex().then(function(katex){
+  if(katex){renderMathNode(root);return;}
+  /* 加载失败：把占位符还原为公式原文 */
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  const pending=[];
+  for(let node=walker.nextNode();node;node=walker.nextNode()){
+   if(/%%OBMATH-\w+%%/.test(node.textContent))pending.push(node);
+  }
+  for(const node of pending){
+   node.textContent=node.textContent.replace(/%%OBMATH-(\w+)%%/g,function(all,key){
+    const meta=mathMeta.get(key);
+    return meta?(meta.display?"$$"+meta.tex+"$$":"$"+meta.tex+"$"):all;
+   });
+  }
+ });
 }
 
 /* ---------------- 标注块（callout） ----------------
@@ -251,7 +361,8 @@ const outgoingMap=new Map();     // decoded path -> Set of decoded paths
 let textsPromise=null;
 
 function fetchText(file){
- return fetch(new URL(prefix+file.path,location.href).href,{cache:"no-cache"})
+ syncCtx();
+ return fetch(new URL(ctx.prefix+file.path,location.href).href,{cache:"no-cache"})
   .then(function(response){return response.ok?response.text():null;});
 }
 
@@ -403,9 +514,10 @@ const popover={
  cancelShow(){if(this.showTimer){clearTimeout(this.showTimer);this.showTimer=null;}},
  cancelHide(){if(this.hideTimer){clearTimeout(this.hideTimer);this.hideTimer=null;}},
  showFor(anchor){
+  syncCtx();
   const id=anchor.dataset.noteId;
   if(!id)return;
-  const file=(typeof files!=="undefined"?files:[]).find(function(item){return String(item.id)===id;});
+  const file=ctx.files.find(function(item){return String(item.id)===id;});
   if(!file)return;
   this.cancelShow();
   this.showTimer=setTimeout(function(){popover.open(file,anchor);},280);
@@ -526,7 +638,19 @@ function enhance(reader,note){
 window.ObsidianKit={
  renderMarkdown:renderMarkdown,
  enhance:enhance,
+ setIndex:function(files,prefix){window.ObsidianKitData={files:files,prefix:prefix};syncCtx();},
  isBackup:function(file){return BACKUP_PATTERN.test(file.title)||BACKUP_PATTERN.test(decodeURIComponent(file.path));},
+ badgeType:function(name){
+  const base=String(name).toLowerCase();
+  if(/\.md$/.test(base))return "md";
+  if(/\.pdf$/.test(base))return "pdf";
+  if(imagePath.test(base))return "img";
+  if(/\.(?:zip|7z|rar)$/.test(base))return "zip";
+  if(/\.(?:xlsx?|csv)$/.test(base))return "xls";
+  if(/\.(?:docx?|pptx?|key|pages|numbers)$/.test(base))return "doc";
+  if(/\.(?:mp4|mov|webm|mp3|m4a|wav)$/.test(base))return "media";
+  return "file";
+ },
  loadAllNoteTexts:loadAllNoteTexts,
  backlinksOf:backlinksOf,
  resolveNote:function(target,notePath){const r=resolveNote(target,notePath);return r?r.file:null;},
