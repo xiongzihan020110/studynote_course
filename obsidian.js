@@ -115,7 +115,6 @@ function renderMarkdown(markdown,note){
   }
  ]});
  const fragment=DOMPurify.sanitize(parser.parse(escapeWikiPipesInTables(preprocessMath(preprocessCallouts(markdown)))),{USE_PROFILES:{html:true},RETURN_DOM_FRAGMENT:true});
- restoreMath(fragment);
  for(const img of fragment.querySelectorAll("img[src]")){
   const src=img.getAttribute("src");
   if(!/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(src))img.src=new URL(src,new URL(ctx.prefix+note.path,location.href)).href;
@@ -203,13 +202,14 @@ function renderMathNode(root){
  return done;
 }
 
-function restoreMath(root){
- /* KaTeX 已就绪：直接把占位符替换成公式；未就绪：加载完成后替换，失败则还原原文 */
- if(window.katex){renderMathNode(root);return Promise.resolve();}
+function applyMath(container){
+ /* 必须在内容进入真实 DOM 之后调用（fragment append 后子节点会转移走） */
+ if(!container)return Promise.resolve();
+ if(window.katex){renderMathNode(container);return Promise.resolve();}
  return loadKatex().then(function(katex){
-  if(katex){renderMathNode(root);return;}
+  if(katex){renderMathNode(container);return;}
   /* 加载失败：把占位符还原为公式原文 */
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT,null);
   const pending=[];
   for(let node=walker.nextNode();node;node=walker.nextNode()){
    if(/%%OBMATH-\w+%%/.test(node.textContent))pending.push(node);
@@ -483,6 +483,7 @@ function fillEmbeds(root,depth,token){
    title.textContent=file.title.replace(/\.md$/i,"");
    holder.append(title,inner);
    transformCallouts(holder);
+   applyMath(holder);
    return fillEmbeds(holder,depth+1,token);
   }));
  }
@@ -548,6 +549,7 @@ const popover={
   const fragment=renderMarkdown(text,file);
   this.body.replaceChildren(fragment);
   transformCallouts(this.body);
+  applyMath(this.body);
   renderMermaidBlocks(this.body);
   fillEmbeds(this.body,1,renderToken);
   const rect=this.el.getBoundingClientRect();
@@ -625,6 +627,7 @@ let renderToken=0;
 function enhance(reader,note){
  const token=++renderToken;
  transformCallouts(reader);
+ applyMath(reader);
  fillEmbeds(reader,1,token);
  renderMermaidBlocks(reader);
  attachPreview();
