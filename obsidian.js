@@ -372,7 +372,7 @@ function loadAllNoteTexts(){
  let active=0,index=0;
  textsPromise=new Promise(function(resolve){
   function next(){
-   while(active<8&&index<notes.length){
+   while(active<12&&index<notes.length){
     const file=notes[index++];
     active++;
     fetchText(file).then(function(text){
