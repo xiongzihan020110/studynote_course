@@ -86,8 +86,8 @@ def git(*command):
     return result.stdout.strip()
 
 def repair_index(entries):
-    """Keep every entry both pages know about, so one page's stale list cannot
-    drop a note that the other page (or the management page) just added."""
+    """Reuse the previous ids for paths that still exist, and drop entries whose
+    files were deleted or renamed locally, so the index always mirrors the vault."""
     merged = {}
     for page in pages:
         match = pattern.search(page.read_text(encoding="utf-8"))
@@ -98,12 +98,7 @@ def repair_index(entries):
             known = merged.get(key)
             if known is None or (entry.get("id") or 0) > (known.get("id") or 0):
                 merged[key] = entry
-    result = [merged.get(unquote(entry["path"])) or entry for entry in entries]
-    seen = {unquote(entry["path"]) for entry in result}
-    for key, entry in merged.items():
-        if key not in seen:
-            result.append(entry)
-    return result
+    return [merged.get(unquote(entry["path"])) or entry for entry in entries]
 
 if not args.check:
     if git("status", "--porcelain"):
