@@ -74,6 +74,21 @@
 .file-tag-badge.media{background:#fdf1e0;color:#a86a1f}
 .file-tag-badge.file{background:rgba(127,127,127,.14);color:var(--muted,#56645b)}
 
+/* ---- 源文件独立页：笔记页只留一个入口条，点进去才看到全部文件 ---- */
+.file-tags-entry{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px;padding:12px 16px;border:1px dashed var(--line,#e1e5dc);border-radius:10px;color:var(--ink,#242923);text-decoration:none;background:rgba(127,127,127,.05);transition:border-color .15s,background .15s}
+.file-tags-entry:hover{border-color:var(--accent,var(--green,#305743));background:rgba(127,127,127,.1)}
+.file-tags-entry .entry-label{font-weight:700;font-size:.92rem}
+.file-tags-entry .entry-count{color:var(--muted,#56645b);font-size:.85rem;min-width:0;overflow-wrap:anywhere}
+.file-tags-entry .entry-arrow{margin-left:auto;font-weight:700;color:var(--accent,var(--green,#305743))}
+.src-page{margin-top:4px}
+.src-page .src-back{display:inline-block;margin-bottom:14px;font-size:.92rem;text-decoration:none;color:var(--muted,#56645b)}
+.src-page .src-back:hover{color:var(--accent,var(--green,#305743));text-decoration:underline}
+.src-page .src-summary{color:var(--muted,#56645b);font-size:.9rem;margin:0 0 6px}
+.src-page .src-group{margin-top:22px}
+.src-page .src-group h3{margin:0 0 10px;font-size:1.02rem}
+.src-page .src-tags{margin-top:0;padding-top:0;border-top:0}
+.src-empty{color:var(--muted,#56645b)}
+
 /* ---- 数学公式（KaTeX） ---- */
 .obs-math-inline{display:inline-block;padding:0 2px}
 .obs-math-block{margin:.8em 0;overflow-x:auto;overflow-y:hidden;text-align:center}

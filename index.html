@@ -179,9 +179,93 @@ window.addEventListener("DOMContentLoaded",()=>{
   neighbor(position>=0?notes[position+1]:null,"下一页 →");
  }
  let revision=0;
+ const TYPE_LABELS={img:"图片",pdf:"PDF 文档",md:"笔记 Markdown",zip:"压缩包",xls:"表格",doc:"文档",media:"音视频",file:"其他文件"};
+ const TYPE_ORDER=["img","pdf","md","xls","doc","zip","media","file"];
+ function typeSummary(list){
+  const counts={};
+  for(const file of list){
+   const name=decodeURIComponent(file.path).split("/").pop();
+   const type=ObsidianKit.badgeType(name);
+   counts[type]=(counts[type]||0)+1;
+  }
+  return counts;
+ }
+ function fileChip(parent,file){
+  const name=decodeURIComponent(file.path).split("/").pop();
+  const type=ObsidianKit.badgeType(name);
+  const chip=document.createElement("a");
+  chip.className="file-tag";
+  chip.href=prefix+file.path;
+  chip.title=file.relative;
+  chip.download=name;
+  const badge=document.createElement("span");
+  badge.className="file-tag-badge "+type;
+  badge.textContent=type.toUpperCase();
+  chip.append(badge,document.createTextNode(name));
+  parent.append(chip);
+ }
+ /* 独立源文件页：#src-<笔记id> 或 #src-folder/<目录> */
+ function renderSrcPage(){
+  const hash=location.hash;
+  let note=null,path="";
+  if(hash.startsWith("#src-folder/")){
+   try{path=decodeURIComponent(hash.slice(12));}catch{path="";}
+  }else{
+   note=files.find(file=>file.id===parseInt(hash.slice(5),10))||null;
+   path=note?.folder??"";
+  }
+  path=path.split("/")[0];
+  if(!folders.has(path))path="";
+  document.body.classList.remove("home");
+  get("home-cover").hidden=true;get("top-contact").hidden=true;
+  get("crumbs").hidden=false;breadcrumbs(path,null);
+  const crumbs=get("crumbs");crumbs.append(" / 源文件下载");
+  get("section-head").hidden=true;get("folders").hidden=true;get("search").hidden=true;
+  const list=get("entries"),side=get("attachments"),reader=get("content"),download=get("download");
+  list.replaceChildren();side.replaceChildren();reader.replaceChildren();
+  download.hidden=true;get("note-pager").hidden=true;get("empty").hidden=true;
+  const attachments=files.filter(file=>isAttachment(file)&&(path?file.relative.startsWith(path+"/"):file.folder==="")&&!ObsidianKit.isBackup(file)).filter(file=>!/(?:^|\/)index\.html?$/i.test(decodeURIComponent(file.path))).sort((a,b)=>sortNames(a.relative,b.relative));
+  const holder=get("workspace").firstElementChild;
+  for(const stale of holder.querySelectorAll(":scope > .file-tags, :scope > .file-tags-entry, :scope > .src-page"))stale.remove();
+  get("title").hidden=false;
+  get("title").textContent="源文件下载 · "+(note?note.title.replace(/\.md$/i,""):(path?path.split("/").at(-1):"知识库"));
+  const page=document.createElement("div");
+  page.className="src-page";
+  const back=link(page,note?"#note-"+note.id:(path?folderUrl(path):"#"),"← 返回","src-back");
+  const summary=document.createElement("p");
+  summary.className="src-summary";
+  summary.textContent="共 "+attachments.length+" 个文件，点击即可下载。";
+  page.append(summary);
+  if(!attachments.length){
+   const empty=document.createElement("p");
+   empty.className="src-empty";empty.textContent="这里暂时没有可下载的源文件。";
+   page.append(empty);
+  }
+  const groups={};
+  for(const file of attachments){
+   const name=decodeURIComponent(file.path).split("/").pop();
+   const type=ObsidianKit.badgeType(name);
+   (groups[type]??=[]).push(file);
+  }
+  for(const type of TYPE_ORDER){
+   if(!groups[type])continue;
+   const group=document.createElement("section");
+   group.className="src-group";
+   const head=document.createElement("h3");
+   head.textContent=(TYPE_LABELS[type]||type)+" · "+groups[type].length;
+   const wrap=document.createElement("div");
+   wrap.className="file-tags src-tags";
+   for(const file of groups[type])fileChip(wrap,file);
+   group.append(head,wrap);
+   page.append(group);
+  }
+  holder.append(page);
+  window.scrollTo(0,0);
+ }
  async function render(){
   const current=++revision;
   const hash=location.hash;
+  if(hash.startsWith("#src-")){renderSrcPage();return;}
   const note=files.find(file=>hash==="#note-"+file.id);
   let path=note?.folder??"";
   if(hash.startsWith("#folder/")){
@@ -216,34 +300,26 @@ window.addEventListener("DOMContentLoaded",()=>{
   const notes=direct.filter(file=>!isAttachment(file)&&file.title!==TODO_NOTE).sort((a,b)=>sortNames(a.title,b.title));
   renderPager(note,notes);
   const attachments=files.filter(file=>isAttachment(file)&&(path?file.relative.startsWith(path+"/"):file.folder==="")&&!ObsidianKit.isBackup(file)).sort((a,b)=>sortNames(a.relative,b.relative));
-  /* 源文件下载：紧凑标签样式，跟随内容流，不再单独占用侧栏版面 */
+  /* 源文件下载：笔记页只留一个入口条，点击进入独立源文件页 */
   side.hidden=true;
   get("workspace").classList.add("single");
   const pageAttachments=attachments.filter(file=>!/(?:^|\/)index\.html?$/i.test(decodeURIComponent(file.path)));
   const holder=get("workspace").firstElementChild;
-  for(const stale of holder.querySelectorAll(":scope > .file-tags"))stale.remove();
-  if(pageAttachments.length){
-   const tags=document.createElement("div");
-   tags.className="file-tags";
+  for(const stale of holder.querySelectorAll(":scope > .file-tags, :scope > .file-tags-entry, :scope > .src-page"))stale.remove();
+  if((note||path)&&pageAttachments.length){
+   const counts=typeSummary(pageAttachments);
+   const detail=TYPE_ORDER.filter(type=>counts[type]).map(type=>counts[type]+" "+(TYPE_LABELS[type]||type)).join(" / ");
+   const entry=document.createElement("a");
+   entry.className="file-tags-entry";
+   entry.href=note?"#src-"+note.id:"#src-folder/"+path.split("/").map(encodeURIComponent).join("/");
    const label=document.createElement("span");
-   label.className="file-tags-label";
-   label.textContent="源文件下载";
-   tags.append(label);
-   for(const file of pageAttachments){
-    const name=decodeURIComponent(file.path).split("/").pop();
-    const type=ObsidianKit.badgeType(name);
-    const chip=document.createElement("a");
-    chip.className="file-tag";
-    chip.href=prefix+file.path;
-    chip.title=file.relative;
-    chip.download=name;
-    const badge=document.createElement("span");
-    badge.className="file-tag-badge "+type;
-    badge.textContent=type.toUpperCase();
-    chip.append(badge,document.createTextNode(name));
-    tags.append(chip);
-   }
-   holder.append(tags);
+   label.className="entry-label";label.textContent="源文件下载";
+   const count=document.createElement("span");
+   count.className="entry-count";count.textContent=pageAttachments.length+" 个 · "+detail;
+   const arrow=document.createElement("span");
+   arrow.className="entry-arrow";arrow.textContent="→";
+   entry.append(label,count,arrow);
+   holder.append(entry);
   }
   get("empty").hidden=true;
   if(!note){

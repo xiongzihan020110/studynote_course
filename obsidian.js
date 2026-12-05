@@ -33,8 +33,9 @@ function decodePath(file){return decodeURIComponent(file.path);}
 function resolveNote(target,notePath){
  const sharp=target.indexOf("#");
  let link=sharp>=0?target.slice(0,sharp):target;
- const heading=sharp>=0?target.slice(sharp+1):"";
- link=link.trim().replace(/\.md$/i,"");
+ let heading=sharp>=0?target.slice(sharp+1):"";
+ heading=heading.replace(/\\+$/,"").trim();
+ link=link.trim().replace(/\\+$/,"").replace(/\.md$/i,"");
  if(!link){
   /* [[#标题]]：链接到当前笔记的标题 */
   return heading?{file:noteByPath(notePath),heading:heading}:null;
@@ -238,7 +239,8 @@ function preprocessCallouts(markdown){
  });
 }
 
-/* 表格里的 [[链接|别名]]：竖线会被当成单元格分隔符，转义为 \| 与 Obsidian 行为一致 */
+/* 表格里的 [[链接|别名]]：竖线会被当成单元格分隔符，转义为 \| 与 Obsidian 行为一致。
+   源文件里可能已经是 \|（用户手动转义过），此时只补管道符、不要再叠一层反斜杠。 */
 function escapeWikiPipesInTables(markdown){
  return markdown.replace(/^\|.*$/gm,function(line){
   let out="",inside=false;
@@ -246,11 +248,39 @@ function escapeWikiPipesInTables(markdown){
    const ch=line[i];
    if(ch==="["&&line[i+1]==="["&&!inside){inside=true;out+="[[";i++;continue;}
    if(ch==="]"&&line[i+1]==="]"&&inside){inside=false;out+="]]";i++;continue;}
-   if(ch==="|"&&inside){out+="\\|";continue;}
+   if(ch==="|"&&inside){
+    if(out.slice(-1)==="\\")out+="|";      /* 已是 \|，保持单个反斜杠 */
+    else out+="\\|";
+    continue;
+   }
    out+=ch;
   }
   return out;
  });
+}
+
+/* ---------------- Obsidian 块级锚点（^wNNN） ----------------
+   [[笔记#^w001]] 跳到某个块（列表项/段落）。渲染后扫描块级元素的尾部
+   文本，把 ^id 摘出来记到 data-block-id 上，并从正文里隐藏。 */
+const BLOCK_ID_RE=/\^([A-Za-z0-9][A-Za-z0-9-]*)\s*$/;
+function assignBlockIds(root){
+ for(const el of root.querySelectorAll("li, p")){
+  if(el.dataset.blockId!==undefined)continue;
+  let last=null,node=null;
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null);
+  while((node=walker.nextNode()))if(node.nodeValue.trim())last=node;
+  if(!last)continue;
+  if(last.parentElement&&last.parentElement.closest("li,p")!==el)continue;
+  const m=BLOCK_ID_RE.exec(last.nodeValue);
+  if(!m)continue;
+  el.dataset.blockId=m[1];
+  last.nodeValue=last.nodeValue.slice(0,m.index).replace(/[ \t]+$/,"");
+ }
+}
+function scrollToBlock(root,blockId){
+ const el=root.querySelector('[data-block-id="'+CSS.escape(blockId)+'"]');
+ if(el){el.style.scrollMarginTop="12px";el.scrollIntoView({block:"center"});}
+ return !!el;
 }
 
 const CALLOUT_ICONS={
@@ -484,6 +514,7 @@ function fillEmbeds(root,depth,token){
    title.textContent=file.title.replace(/\.md$/i,"");
    holder.append(title,inner);
    transformCallouts(holder);
+   assignBlockIds(holder);
    applyMath(holder);
    return fillEmbeds(holder,depth+1,token);
   }));
@@ -528,6 +559,7 @@ const popover={
   this.ensure();
   this.cancelHide();
   this.currentId=file.id;
+  this.lastAnchor=anchor||null;
   this.title.textContent=file.title.replace(/\.md$/i,"");
   this.body.replaceChildren();
   this.el.hidden=false;
@@ -537,10 +569,11 @@ const popover={
   if(cached!=null){this.render(file,cached);return;}
   this.body.textContent="加载中…";
   const token=renderToken;
+  const self=this;
   fetchText(file).then(function(text){
    if(text==null)throw Error();
    noteTexts.set(decodePath(file),text);
-   if(token===renderToken)popover.render(file,text);
+   if(token===renderToken)self.render(file,text);
   }).catch(function(){
    if(popover.currentId===file.id)popover.body.textContent="无法加载预览。";
   });
@@ -550,9 +583,28 @@ const popover={
   const fragment=renderMarkdown(text,file);
   this.body.replaceChildren(fragment);
   transformCallouts(this.body);
+  assignBlockIds(this.body);
   applyMath(this.body);
   renderMermaidBlocks(this.body);
   fillEmbeds(this.body,1,renderToken);
+  /* 悬浮预览带上锚点时直接滚到对应标题/块 */
+  const anchor=this.lastAnchor;
+  if(anchor&&anchor.dataset.heading){
+   const h=anchor.dataset.heading;
+   const caret=h.lastIndexOf("^");
+   const bid=caret>=0?h.slice(caret+1).replace(/[\\\s]+$/,""):"";
+   if(bid)scrollToBlock(this.body,bid);
+   else{
+    const wanted=h.toLowerCase();
+    for(const tag of ["h1","h2","h3","h4","h5","h6"]){
+     let hit=null;
+     for(const el of this.body.querySelectorAll(tag)){
+      if((el.textContent||"").trim().toLowerCase()===wanted){hit=el;break;}
+     }
+     if(hit){this.body.scrollTop=hit.offsetTop-this.body.offsetTop;break;}
+    }
+   }
+  }
   const rect=this.el.getBoundingClientRect();
   this.position({left:rect.left,top:rect.top,width:rect.width,bottom:rect.top+rect.height});
  },
@@ -609,6 +661,11 @@ function attachPreview(){
 let pendingHeading="";
 function scrollToHeading(root){
  if(!pendingHeading)return;
+ /* 块级锚点：[[笔记#^w001]] 形式，按 data-block-id 定位 */
+ const caret=pendingHeading.lastIndexOf("^");
+ let blockId=caret>=0?pendingHeading.slice(caret+1):"";
+ blockId=blockId.replace(/[\\\s]+$/,"");
+ if(blockId){pendingHeading="";scrollToBlock(root,blockId);return;}
  const wanted=pendingHeading.toLowerCase();
  pendingHeading="";
  for(const tag of ["h1","h2","h3","h4","h5","h6"]){
@@ -628,6 +685,7 @@ let renderToken=0;
 function enhance(reader,note){
  const token=++renderToken;
  transformCallouts(reader);
+ assignBlockIds(reader);
  applyMath(reader);
  fillEmbeds(reader,1,token);
  renderMermaidBlocks(reader);
