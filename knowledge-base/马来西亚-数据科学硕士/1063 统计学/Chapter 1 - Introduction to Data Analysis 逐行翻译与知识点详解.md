@@ -337,13 +337,15 @@ Inference Process → 推断过程。
 **课件原文翻译**
 
 <font color="#245bdb">统计学帮助我们利用小群体（样本）的信息理解更大的群体（总体）</font>。
-
 1. Collect Data → <font color="#245bdb">收集数据</font>：从总体选取样本并收集信息。
 2. Explore Data →<font color="#245bdb"> 探索数据</font>：用表格、图形和简单计算组织并汇总数据。
 3. Probability → <font color="#245bdb">概率：</font>理解从同一总体选取不同样本时结果可以怎样变化。
 4. Statistical Inference →<font color="#245bdb"> 统计推断</font>：利用样本结果得出关于总体的结论。
    5. Estimation → <font color="#245bdb">估计：</font>估计总体数值，例如平均数。
    6. Hypothesis Testing → <font color="#245bdb">假设检验</font>：检验有关总体的主张是否得到数据支持。
+
+
+
 
 图中标注依序是产生数据、总体、探索性数据分析、数据、概率、推断。图下进一步问：将观察数据与来自总体的随机样本相联系，随机样本会有多少变异？何时可用正态曲线对变异建模？用样本估计总体时，预期误差多大、对估计有多大信心？检验总体主张时，若主张成立，样本结果通常会波动多少？观察结果是典型的还是少见的？
 
