@@ -6,7 +6,18 @@ $log = Join-Path $env:LOCALAPPDATA 'StudynoteSync\sync.log'
 
 $requested = Get-Date
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$git = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\native\git\cmd\git.exe'
+# 优先使用系统安装的 Git；以前写死的 .cache\codex-runtimes 路径会被软件清理缓存后失效。
+$candidates = @(
+    "$env:ProgramFiles\Git\cmd\git.exe",
+    "${env:ProgramFiles(x86)}\Git\cmd\git.exe",
+    "$env:LOCALAPPDATA\Programs\Git\cmd\git.exe"
+)
+$git = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+if (-not $git) {
+    $cmd = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue
+    if ($cmd) { $git = $cmd.Source }
+}
+if (-not $git) { throw '找不到可用的 git.exe，请安装 Git 或修正同步脚本中的路径。' }
 $source = 'D:\个人知识库\小熊同学知识库\Malaysia_Datascience'
 function Read-Git([string[]]$gitArgs) {
     $lines = @(& $git -C $PSScriptRoot -c "safe.directory=$($PSScriptRoot.Replace('\','/'))" -c core.quotepath=false @gitArgs 2>$null)
