@@ -319,7 +319,7 @@ updated: 2026-12-05
 
 #### 2.2.1 分组均值（P11）
 
-##### 定义：组中点。
+##### <font color="#ff0000">定义：组中点。</font>
 
 **$\bar X\approx\frac{\sum(f\times X_m)}{n}$，$X_m$ = class midpoint 组中点**。
 
@@ -340,13 +340,15 @@ Example 2：20 名跑者周里程，class 5.5–10.5 等，频数 1,2,3,5,4,3,2�
 
 #### 2.2.2 分组中位数（P15–P17）
 
-##### 定义：分组中位数的估计公式。
+<font color="#ff0000">##### 定义：分组中位数的估计公式。</font>
 
-**Estimated Median $=L+\frac{n/2-B}{G}\times W$**。 — 分组中位数的估计公式。
+**Estimated Median $=L+\frac{n/2-B}{G}\times W$**。 — 分组中位数的估计公式
 
-##### 定义：中位数组之前的累计频数。
-
-**$L$：lower class boundary of the group containing the median 中位数组下限**；$n$：total number of values 总数；$B$：**cumulative frequency** before the median group 中位数组之前的累计频数；$G$：frequency of the median group 中位数组频数；$W$：group width 组距。
+**$L$：lower class boundary of the group containing the median 中位数组下限**；
+$n$：total number of values 总数；
+$B$：**cumulative frequency** before the median group 中位数组之前的累计频数；
+$G$：frequency of the median group 中位数组频数；
+$W$：group width 组距。
 
 Example 5（P16–P17）：50 根胡萝卜长度，累计频数 5,7,13,21,30,41,47,50；$n/2=25$ 落在 169.5–174.5 组；$L=169.5,\ W=5,\ B=21,\ G=9$；$M=171.722$。
 
@@ -368,13 +370,17 @@ Example 5（P16–P17）：50 根胡萝卜长度，累计频数 5,7,13,21,30,41,
 
 #### 2.2.3 分组众数（P21–P23）
 
-##### 定义：课件原页分母写法有排版歧义。
+<font color="#ff0000">##### 定义：课件原页分母写法有排版歧义。</font>
 
 **Estimated Mode $=L+\frac{f_m-f_{m-1}}{(f_m-f_{m-1})+(f_m-f_{m+1})}\times W$（课件原页分母写法有排版歧义，按这一标准插值式理解）**。
 
 ##### 定义：前一组频数。
 
-**$L$：modal group 下限**；$f_{m-1}$：前一组频数；$f_m$：众数组频数；$f_{m+1}$：后一组频数；$W$：组距。
+**$L$：modal group 下限**；
+$f_{m-1}$：前一组频数；
+$f_m$：众数组频数；
+$f_{m+1}$：后一组频数；
+$W$：组距。
 
 Example 7（P22–P23）：同一组胡萝卜数据，$L=174.5,\ W=5,\ f_m=11,\ f_{m-1}=9,\ f_{m+1}=6$；Mode $=176.43$。
 
@@ -695,23 +701,17 @@ Example 20（P54）：$c=10\times25/100=2.5$ → 向上取整第 3 位 = 4；$c=
 
 #### 2.5.1 EDA 与五数概括（P57–P59）
 
-##### 定义：25%, $Q_2$: 50%, $Q_3$: 75。
-
 **$Q_1$: 25%, $Q_2$: 50%, $Q_3$: 75%**。
-
-##### 定义：求整体中位数。
 
 **Steps: 1. Arrange the data 排序**；2. Find the median of the data: $Q_2$ 求整体中位数；3. Find the median of data below $Q_2$ → $Q_1$；4. Find the median of data above $Q_2$ → $Q_3$。
 
 **四分位数四步法**：Q1=25%、Q2=50%、Q3=75%，把排序数据切成四等份。步骤是排序 → 求整体中位数 Q2 → 求 Q2 以下那半的中位数 Q1 → 求 Q2 以上那半的中位数 Q3。Q2 就是 Median，不是新指标，别重复算。例 21 排序后 5,6,12,13,15,18,22,50，Q1=(6+12)/2=9，Q2=(13+15)/2=14，Q3=(18+22)/2=20。
 
-##### 定义：十分位数把数据分 10 份。
-
 **Deciles 十分位数把数据分 10 份（本章节标题提及）**。
 
 Example 21（P56）：15,13,6,5,12,50,22,18 排序 5,6,12,13,15,18,22,50 → $Q_1=(6+12)/2=9$，$Q_2=(13+15)/2=14$，$Q_3=(18+22)/2=20$。
 
-##### 定义：用箱线图展示数据。
+##### 用箱线图展示数据。
 
 **Data are presented graphically using box plot — 用箱线图展示数据**。
 
@@ -719,13 +719,13 @@ Purpose EDA: examine data to find out centre and spread — 探索数据，看�
 
 **EDA 与五数概括**：EDA 的目的是 examine data to find out centre and spread，箱线图是同时展示两者的最佳工具。五数概括 min、Q1、median、Q3、max 就是画箱线图的全部原料。例 22 用箱线图比较 real cheese 与 cheese substitute 的钠含量分布，这是"并排比较两组"的典型用法。
 
-##### 定义：最小值。
+##### 最小值。
 
 **Five-Number Summary: 1. minimum 最小值**；2. $Q_1$；3. median $Q_2$；4. $Q_3$；5. **maximum** 最大值。
 
 Example 22（P58）：比较 real cheese 与 cheese substitute 的钠含量分布。
 
-##### 定义：从箱线图看形状。
+##### 从箱线图看形状。
 
 **从箱线图看形状（P59）：median 在箱子中间 → approximately symmetric 近似对称**；median 偏左 → positive skewed 右偏；median 偏右 → negative skewed 左偏；右胡须长 → 右偏；左胡须长 → 左偏。
 
