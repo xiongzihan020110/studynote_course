@@ -880,37 +880,21 @@ Example 22（P58）：比较 real cheese 与 cheese substitute 的钠含量分�
 
 #### 2.7.1 Pie charts 饼图（P73）
 
-##### 定义：非数值数据。
-
 **Categorical: any non-numerical data — nominal and ordinal data — 类别数据：非数值数据（名义、顺序）**。
-
-##### 定义：用频数分布。
 
 **Use frequency distributions, Bar charts, Pie charts — 用频数分布、条形图、饼图**。
 
 **选图先分类型**：Categorical（名义+顺序）用频数分布、条形图、饼图；Numeric（比例+区间）用点图、茎叶图、频数分布、直方图。这张对照表是作业 Q1(b)"推荐图形"的答案来源，选错图类型比画得不好看严重得多。
 
-##### 定义：可用数字列出。
-
 **Numeric: anything that can be measured and listed by number — ratio & interval — 数值数据：可测量、可用数字列出（比例、区间）**。
-
-##### 定义：频数分布。
 
 **Use dotplots, stem and leaf, frequency distributions, histogram — 用点图、茎叶图、频数分布、直方图**。
 
-##### 定义：类别不能太多。
-
 **Used when there are not too many categories — 类别不能太多**。
-
-##### 定义：经验法则。
 
 **Rule of thumb: 8 or fewer — 经验法则：8 类或更少**。
 
-##### 定义：每片由相对频数决定。
-
 **Each slice determined by relative frequency — 每片由相对频数决定**。
-
-##### 定义：相对频数 × 360。
 
 **Degrees in slice = relative frequency × 360 — 角度 = 相对频数 × 360°**。
 
@@ -925,15 +909,9 @@ Example 22（P58）：比较 real cheese 与 cheese substitute 的钠含量分�
 
 #### 2.7.2 Bar chart 条形图（P74）
 
-##### 定义：画类别数据的频数。
-
 **Graphs the frequency of categorical data — 画类别数据的频数**。
 
-##### 定义：类别彼此独立。
-
 **Bars DO NOT touch since the data has unique characteristics — 柱子不相连（类别彼此独立）**。
-
-##### 定义：两轴都必须标标签。
 
 **Categories on x-axis; frequencies on y-axis; both axes MUST be labelled — 横轴类别、纵轴频数，两轴都必须标标签**。
 
@@ -945,26 +923,15 @@ Example 22（P58）：比较 real cheese 与 cheese substitute 的钠含量分�
 > **怎么理解**：**柱子不相连**是因为类别彼此独立，这与直方图柱子相邻（数值连续）形成鲜明对比。两轴标签是课件明文要求，漏了扣分。
 
 #### 2.7.3 Segment bar chart 分段条形图（P75）
-
-##### 定义：条形图+饼图的组合。
-
 **A combination of bar graph and pie chart — 条形图+饼图的组合**。
 
-##### 定义：按颜色分段。
-
 **Bars same length but broken into color-coded segments — 柱子等长，按颜色分段**。
-
-##### 定义：可比较两组。
 
 **Can be used for individual data sets or comparing two sets — 可比较两组**。
 
 #### 2.7.4 Comparative bar chart 比较条形图（P78–P79）
 
-##### 定义：按性别等分组编码。
-
 **A bar chart coded by some type of block: gender, distance, etc — 按性别等分组编码**。
-
-##### 定义：比较多个数据集。
 
 **Used for comparing two or more data sets — 比较多个数据集**。
 
@@ -972,11 +939,7 @@ Example 23（P79）：Student loans / Parents / Scholarships 的 Female/Male 频
 
 #### 2.7.5 Frequency distribution 频数分布（P80）
 
-##### 定义：列出所有类别及计数。
-
 **Displays all categories and a tally for each — 列出所有类别及计数**。
-
-##### 定义：频数 ÷ 总数。
 
 **Relative frequency = frequency / number of observations — 相对频数 = 频数 ÷ 总数**。
 
@@ -1042,22 +1005,11 @@ Example 23（P79）：Student loans / Parents / Scholarships 的 Female/Male 频
 
 #### 2.8.1 Dotplots 点图（P82）
 
-##### 定义：适合数据量小。
-
 **Simple way to represent small amount of data — 适合数据量小**。
 
 **直方图的组数与组距**：组数 5–20，<100 观测用 5–9 组，100–500 用 8–17 组，>500 用 15–20 组。组距推荐奇数间距；Sturgis 规则 i=1+3.322 log n；试错法 h=R/i。例 24 钢轴重量极差仅 0.044 kg，组距要相应取小。**不等距组必须画密度图**，density=relative frequency/class width，否则宽柱子会造成视觉误导。
-
-##### 定义：每个数据一个点。
-
 **Each piece of data has its own dot — 每个数据一个点**。
-
-##### 定义：点垂直堆在 x 轴对应位置。
-
 **Dots vertically above the position on the x-axis — 点垂直堆在 x 轴对应位置**。
-
-##### 定义：有时会丢掉精确值。
-
 **Depending on the data set, we may lose the exact value — 有时会丢掉精确值**。
 
 ![[attachments/Ch2-P82-Dotplot.png]]
@@ -1068,32 +1020,19 @@ Example 23（P79）：Student loans / Parents / Scholarships 的 Female/Male 频
 > **怎么理解**：点图适合小数据量，哪里点堆得高哪里数据密集。缺点是点重叠时看不出精确值——这页自己写着 "we may lose the exact value"。
 
 #### 2.8.2 Stem-and-leaf 茎叶图（P83–P86）
-
-##### 定义：紧凑地概括单变量数值数据。
-
 **Effective and compact way to summarize univariate numerical data — 紧凑地概括单变量数值数据**。
-
-##### 定义：拆成。
 
 **Each number broken into stem (beginning digits) and leaf (final digit) — 拆成"茎"（高位）与"叶"（末位）**。
 
-##### 定义：适合小到中等数据量。
-
 **Works for small to moderate set of data — 适合小到中等数据量**。
 
-##### 定义：双茎叶图可比较两组。
-
-**Stems go in a vertical column; comparative/double stem plot shows multiple data sets — 茎竖排**；双茎叶图可比较两组。
-
-##### 定义：数据多可把茎拆成 low/high。
+**Stems go in a vertical column; comparative/double stem plot shows multiple data sets — 茎竖排**；双茎叶图可比较两组
 
 **How to construct（P84）：选前导数字做茎 → 列出所有茎 → 把每个观测的叶写在对应茎旁 → 标注单位 → 数据多可把茎拆成 low/high（0–4 与 5–9）**。
 
 Example（P85）：109 96 94 95 93 93 89 84 80 78 73 70 55 41 40 → 茎为十位、叶为个位。
 
 **小数据的点图与茎叶图**：点图每个数据一个点，垂直堆在 x 轴对应位置，适合小数据量，但点重叠时会丢掉精确值。茎叶图把每个数拆成 stem（前导数字）和 leaf（末位），紧凑地**保留全部原始值**——这是它相对直方图的最大优势。构造五步：选茎 → 列所有茎 → 写叶 → 标单位 → 数据多拆 low(0–4)/high(5–9)。
-
-##### 定义：茎叶图保留原值。
 
 **Histogram vs stem-and-leaf（P86）：数据 12,13,21,27,33,34,35,37,40,40,41**；频数 10–19:2、20–29:2、30–39:4、40–49:3——茎叶图保留原值，直方图打包成组。
 
@@ -1108,25 +1047,14 @@ Example（P85）：109 96 94 95 93 93 89 84 80 78 73 70 55 41 40 → 茎为十�
 
 #### 2.8.3 Histogram 直方图（P88–P93）
 
-##### 定义：收集数据。
-
 **Collect data and construct a tally sheet — 收集数据、做计数表**。
-
-##### 定义：用 15。
 
 **Number of cells 5–20**；<100 obs 用 5–9 组；100–500 用 8–17 组；>500 用 15–20 组。
 
-##### 定义：最大值减最小值。
-
 **Determine the range: $R=X_h-X_l$**。 — 求极差：最大值减最小值。
-
-##### 定义：推荐奇数间距。
-
 **Determine cell interval — 组距**；odd interval recommended — 推荐奇数间距；Sturgis' rule: $i=1+3.322\log n$；trial and error $h=R/i$。
 
 Example 24（P90–P91）：钢轴重量 kg 数据，最大 2.575、最小 2.531，画直方图。
-
-##### 定义：可看出对称。
 
 **Shape of histograms（P93）：可看出对称、右偏、左偏等形状**。
 
