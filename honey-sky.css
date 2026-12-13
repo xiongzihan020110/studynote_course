@@ -1,0 +1,290 @@
+/* ==========================================================================
+   Honey Sky：把 Obsidian 的阅读视图搬到网页上
+   变量与字号取自本地库 .obsidian/themes/Honey Sky/theme.css
+   仅作用于笔记阅读区（.reader）与悬浮预览（.obs-popover-body），
+   站点外壳保持原样。
+   ========================================================================== */
+
+.reader,
+.obs-popover-body {
+  /* —— Honey Sky 调色板 —— */
+  --ob-bg: #f8fafd;
+  --ob-bg-alt: #f1f5fa;
+  --ob-text: #2f3542;
+  --ob-muted: #6b7385;
+  --ob-faint: #9aa2b1;
+  --ob-blue: #2563b8;
+  --ob-blue-hover: #1d4f94;
+  --ob-yellow: #f2c14e;
+  --ob-yellow-soft: #fdf3d4;
+  --ob-yellow-ink: #7a5a00;
+  --ob-marker: #ffe066;
+  --ob-border: #d8e5f2;
+  --ob-border-strong: #c8d9eb;
+  --ob-code-bg: #eef3f9;
+  --ob-code-ink: #3a4a63;
+  --ob-quote-bg: #fdf6e1;
+  --ob-table-head: #eef4fa;
+  --ob-tag-bg: #fdecb8;
+  --ob-tag-hover: #fbe08e;
+  --ob-selection: rgba(242, 193, 78, .35);
+
+  /* —— Honey Sky 排版 —— */
+  --ob-font-text: "Baskerville", "Songti SC", "STSong", "Kaiti SC", "Palatino", Georgia, "Microsoft YaHei", serif;
+  --ob-font-heading: -apple-system, "PingFang SC", "Heiti SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --ob-font-mono: "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+  --ob-line-height: 1.85;
+
+  color: var(--ob-text);
+  background: var(--ob-bg);
+  font-family: var(--ob-font-text);
+  font-size: 16px;
+  line-height: var(--ob-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 阅读区不再铺满整块深色背景，改成一张“纸” */
+.reader {
+  width: 100%;
+  max-width: var(--file-line-width, 760px);
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 46px) 48px;
+  border: 1px solid var(--ob-border);
+  border-radius: 14px;
+  box-shadow: 0 10px 34px rgba(31, 61, 96, .10);
+  overflow-wrap: anywhere;
+}
+
+/* —— 正文与标题 —— */
+.reader p,
+.obs-popover-body p {
+  margin: .85em 0;
+  color: var(--ob-text);
+}
+
+.reader h1, .reader h2, .reader h3, .reader h4, .reader h5, .reader h6,
+.obs-popover-body h1, .obs-popover-body h2, .obs-popover-body h3 {
+  font-family: var(--ob-font-heading);
+  color: #232936;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+}
+
+.reader h1 { font-size: 2em; font-weight: 700; margin: .4em 0 .5em; }
+.reader h2 { font-size: 1.6em; font-weight: 700; margin: 1.4em 0 .55em; padding-bottom: .22em; border-bottom: 1px solid var(--ob-border); }
+.reader h3 { font-size: 1.35em; font-weight: 650; margin: 1.25em 0 .45em; }
+.reader h4 { font-size: 1.18em; font-weight: 650; margin: 1.15em 0 .4em; }
+.reader h5 { font-size: 1.08em; font-weight: 600; margin: 1.05em 0 .35em; }
+.reader h6 { font-size: 1em; font-weight: 600; margin: 1em 0 .3em; color: var(--ob-muted); }
+
+/* —— 链接：Obsidian 内链是蓝色、无下划线，悬停才出现虚线下划线 —— */
+.reader a,
+.obs-popover-body a { color: var(--ob-blue); text-decoration: none; }
+.reader a:hover,
+.obs-popover-body a:hover { color: var(--ob-blue-hover); text-decoration: underline; text-underline-offset: 3px; }
+.reader .internal-link { color: var(--ob-blue); }
+.reader .internal-link.is-unresolved { color: var(--ob-faint); text-decoration: underline dotted; }
+
+/* —— 列表 —— */
+.reader ul, .reader ol { margin: .6em 0; padding-left: 1.6em; }
+.reader li { margin: .28em 0; }
+.reader li::marker { color: #d9a520; }
+.reader li > p { margin: .3em 0; }
+
+/* —— 任务清单（Obsidian 的复选框是黄色） —— */
+.reader input[type="checkbox"] {
+  appearance: none;
+  width: 1em; height: 1em;
+  margin: 0 .45em 0 -.1em;
+  vertical-align: -.12em;
+  border: 1.6px solid var(--ob-border-strong);
+  border-radius: 4px;
+  background: #fff;
+  position: relative;
+}
+.reader input[type="checkbox"]:checked {
+  background: var(--ob-yellow);
+  border-color: var(--ob-yellow);
+}
+.reader input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: .22em; top: .03em;
+  width: .3em; height: .55em;
+  border: solid #2f3542;
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+.reader li:has(> input[type="checkbox"]:checked) { color: var(--ob-muted); }
+.reader li:has(> input[type="checkbox"]:checked) > * { color: var(--ob-muted); }
+
+/* —— 引用块：黄色竖边 + 米黄底，与主题一致 —— */
+.reader blockquote,
+.obs-popover-body blockquote {
+  margin: .9em 0;
+  padding: .5em 1em;
+  border-left: 4px solid var(--ob-yellow);
+  border-radius: 0 8px 8px 0;
+  background: var(--ob-quote-bg);
+  color: #4b4636;
+}
+.reader blockquote > p:first-child { margin-top: 0; }
+.reader blockquote > p:last-child { margin-bottom: 0; }
+
+/* —— 行内代码 / 代码块 —— */
+.reader code:not(pre code),
+.obs-popover-body code:not(pre code) {
+  font-family: var(--ob-font-mono);
+  background: var(--ob-code-bg);
+  color: var(--ob-code-ink);
+  padding: .12em .42em;
+  border-radius: 5px;
+  font-size: .88em;
+}
+.reader pre,
+.obs-popover-body pre {
+  margin: 1em 0;
+  padding: 14px 16px;
+  border: 1px solid var(--ob-border);
+  border-radius: 10px;
+  background: var(--ob-code-bg) !important;
+  color: var(--ob-code-ink);
+  font-family: var(--ob-font-mono);
+  font-size: .88em;
+  line-height: 1.6;
+  overflow: auto;
+}
+.reader pre code { background: none !important; color: inherit; padding: 0; font-size: 1em; }
+
+/* —— 表格 —— */
+.reader table,
+.obs-popover-body table {
+  display: table;
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  border: 1px solid var(--ob-border);
+  border-radius: 8px;
+  background: #fff;
+  font-size: .94em;
+  overflow: hidden;
+}
+.reader table { display: block; overflow-x: auto; }
+.reader th, .reader td,
+.obs-popover-body th, .obs-popover-body td {
+  padding: 8px 12px;
+  border: 1px solid var(--ob-border);
+  vertical-align: top;
+}
+.reader th,
+.obs-popover-body th { background: var(--ob-table-head); font-weight: 600; color: #23324a; }
+.reader tbody tr:nth-child(even),
+.obs-popover-body tbody tr:nth-child(even) { background: #fafcfe; }
+
+/* —— 分隔线 / 图片 —— */
+.reader hr { margin: 1.6em 0; border: 0; border-top: 1px solid #dde6f0; }
+.reader img { max-width: 100%; height: auto; border-radius: 6px; }
+.reader img + em { display: block; text-align: center; color: var(--ob-muted); font-size: .86em; }
+
+/* —— 高亮 ==文字== 与加粗 —— */
+.reader mark,
+.obs-popover-body mark {
+  background: linear-gradient(transparent 52%, var(--ob-marker) 52%);
+  color: #2f3542;
+  padding: 0 .1em;
+}
+.reader strong { color: #1f2633; }
+
+/* —— 标签 #tag —— */
+.reader .ob-tag {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--ob-tag-bg);
+  color: var(--ob-yellow-ink);
+  font-size: .86em;
+  font-family: var(--ob-font-heading);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.reader .ob-tag:hover { background: var(--ob-tag-hover); text-decoration: none; }
+
+/* —— YAML 属性：Obsidian 的属性表 —— */
+.ob-properties {
+  margin: 0 0 1.4em;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--ob-border);
+  border-radius: 10px;
+  background: var(--ob-bg-alt);
+  font-family: var(--ob-font-heading);
+  font-size: .88em;
+}
+.ob-properties .ob-prop-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px;
+  font-size: .82em; font-weight: 600; letter-spacing: .04em;
+  color: var(--ob-faint);
+}
+.ob-properties .ob-prop-row { display: flex; gap: 12px; padding: 4px 0; }
+.ob-properties .ob-prop-key {
+  flex: 0 0 96px;
+  color: var(--ob-muted);
+  overflow-wrap: anywhere;
+}
+.ob-properties .ob-prop-val { flex: 1 1 auto; color: #26303f; overflow-wrap: anywhere; }
+.ob-properties .ob-prop-chip {
+  display: inline-block;
+  margin: 0 6px 4px 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ob-tag-bg);
+  color: var(--ob-yellow-ink);
+  font-size: .92em;
+}
+.ob-properties .ob-prop-link { color: var(--ob-blue); }
+
+/* —— 标注块在浅色底上的可读性 —— */
+.reader .callout { background: color-mix(in srgb, var(--callout) 9%, #fff); }
+.reader .callout-title { color: var(--callout); }
+.reader .callout-body { color: #34405a; }
+.reader .callout-body code:not(pre code) { background: #fff; }
+
+/* —— 嵌入的笔记 —— */
+.reader .obs-embed {
+  border: 1px solid var(--ob-border);
+  border-left: 3px solid var(--ob-border-strong);
+  background: var(--ob-bg-alt);
+  border-radius: 8px;
+}
+.reader .obs-embed .obs-embed-title { color: var(--ob-muted); font-family: var(--ob-font-heading); }
+
+/* —— 数学公式 —— */
+.reader .obs-math-block { color: #232936; }
+
+/* —— 反链区 —— */
+.reader .backlinks { border-top: 1px solid var(--ob-border); }
+.reader .backlinks h2 { border-bottom: 0; }
+.reader .backlinks li { background: var(--ob-bg-alt); border-color: var(--ob-border); }
+.reader .backlinks li:hover { border-color: var(--ob-blue); }
+
+/* —— 悬浮预览跟随浅色 —— */
+.obs-popover {
+  background: var(--ob-bg);
+  border-color: var(--ob-border);
+  box-shadow: 0 18px 48px rgba(31, 61, 96, .22);
+}
+.obs-popover-title { color: #1f2633; border-bottom-color: var(--ob-border); font-family: var(--ob-font-heading); }
+.obs-popover-body { color: var(--ob-text); }
+
+/* —— 选中文字 —— */
+.reader ::selection,
+.obs-popover-body ::selection { background: var(--ob-selection); }
+
+/* —— 窄屏 —— */
+@media (max-width: 720px) {
+  .reader { border-radius: 0; border-left: 0; border-right: 0; padding: 18px 16px 40px; }
+  .reader h1 { font-size: 1.7em; }
+  .reader h2 { font-size: 1.38em; }
+  .ob-properties .ob-prop-row { flex-direction: column; gap: 2px; }
+  .ob-properties .ob-prop-key { flex: 0 0 auto; }
+}

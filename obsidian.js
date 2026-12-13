@@ -70,10 +70,47 @@ function findAttachment(name,noteFolder){
  return direct??(local.length===1?local[0]:candidates.length===1?candidates[0]:null);
 }
 
+/* Obsidian 的 YAML front matter：改成阅读器顶部“属性”面板显示，正文照常渲染 */
+function renderProperties(yaml){
+ const rows=[];
+ const clean=function(v){return String(v).trim().replace(/^["']|["']$/g,"");};
+ for(const raw of yaml.split(/\r?\n/)){
+  if(!raw.trim())continue;
+  const item=/^\s*-\s+(.*)$/.exec(raw);
+  if(item&&rows.length){
+   const last=rows[rows.length-1];
+   if(!Array.isArray(last[1]))last[1]=last[1]?[last[1]]:[];
+   last[1].push(clean(item[1]));
+   continue;
+  }
+  const kv=/^([^:]{1,60}):\s*(.*)$/.exec(raw);
+  if(!kv)continue;
+  rows.push([clean(kv[1]),clean(kv[2])]);
+ }
+ const cell=function(v){
+  if(Array.isArray(v))return v.map(cell).join("");
+  const text=String(v==null?"":v).trim();
+  if(!text)return '<span style="color:#9aa2b1">—</span>';
+  const arr=/^\[(.*)\]$/.exec(text);
+  if(arr&&arr[1].trim())return arr[1].split(",").map(function(x){return '<span class="ob-prop-chip">'+escapeHtml(clean(x))+"</span>";}).join("");
+  const link=/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/.exec(text);
+  if(link)return '<span class="ob-prop-link">'+escapeHtml(clean(link[2]||link[1]))+"</span>";
+  if(/^#[^\s]+$/.test(text))return '<span class="ob-prop-chip">'+escapeHtml(text)+"</span>";
+  return escapeHtml(text);
+ };
+ const body=rows.filter(function(r){return String(r[0]).length;}).map(function(r){
+  return '<div class="ob-prop-row"><div class="ob-prop-key">'+escapeHtml(r[0])+'</div><div class="ob-prop-val">'+cell(r[1])+"</div></div>";
+ }).join("");
+ return body?'<div class="ob-prop-head">属性</div>'+body:"";
+}
+
 function renderMarkdown(markdown,note){
  syncCtx();
- /* Obsidian 的 YAML front matter（--- 包裹的元数据）不参与正文渲染 */
- markdown=markdown.replace(/^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/,"\n");
+ const fm=/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(markdown);
+ let propertiesHtml="";
+ if(fm){propertiesHtml=renderProperties(fm[1]);markdown=markdown.slice(fm[0].length);}
+ /* %% 注释 %% 在 Obsidian 里不显示 */
+ markdown=markdown.replace(/%%[\s\S]*?%%/g,"");
  const notePath=decodeURIComponent(note.path);
  const noteFolder=notePath.slice(0,notePath.lastIndexOf("/")+1);
  const parser=new marked.Marked({extensions:[
@@ -84,10 +121,11 @@ function renderMarkdown(markdown,note){
     const match=/^(!?)\[\[([^\]\r\n]+)\]\]/.exec(src);
     if(!match)return;
     const name=match[2].split("|")[0].trim();
+    const sizeArg=(match[2].split("|")[1]||"").trim();
     if(match[1]==="!"){
      if(imagePath.test(name)){
       const attachment=findAttachment(name,noteFolder);
-      if(attachment)return {type:"obsidianWiki",raw:match[0],kind:"image",path:attachment.path};
+      if(attachment)return {type:"obsidianWiki",raw:match[0],kind:"image",path:attachment.path,width:sizeArg};
       return;
      }
      const resolved=resolveNote(name,notePath);
@@ -104,6 +142,8 @@ function renderMarkdown(markdown,note){
      const img=document.createElement("img");
      img.src=new URL(ctx.prefix+token.path,location.href).href;
      img.alt="";img.loading="lazy";
+     const size=/^(\d+)(?:x(\d+))?$/.exec(token.width||"");
+     if(size){img.setAttribute("width",size[1]);if(size[2])img.setAttribute("height",size[2]);}
      return img.outerHTML;
     }
     if(token.kind==="embed"){
@@ -113,9 +153,37 @@ function renderMarkdown(markdown,note){
     if(!token.resolved)return `<span class="internal-link is-unresolved">${escapeHtml(token.alias)}</span>`;
     return `<a class="internal-link" href="#note-${token.resolved.id}" data-note-id="${token.resolved.id}"${token.heading?` data-heading="${escapeHtml(token.heading)}"`:""}>${escapeHtml(token.alias)}</a>`;
    }
+  },
+  {
+   /* ==高亮== */
+   name:"obsidianMark",level:"inline",
+   start(src){const i=src.indexOf("==");return i<0?undefined:i;},
+   tokenizer(src){
+    const match=/^==(?=\S)([\s\S]*?\S)==/.exec(src);
+    if(!match)return;
+    return {type:"obsidianMark",raw:match[0],text:match[1]};
+   },
+   renderer(token){return "<mark>"+escapeHtml(token.text)+"</mark>";}
+  },
+  {
+   /* #标签 */
+   name:"obsidianTag",level:"inline",
+   start(src){const i=src.indexOf("#");return i<0?undefined:i;},
+   tokenizer(src){
+    const match=/^#([\p{L}][\p{L}\p{N}_\/-]{0,39})/u.exec(src);
+    if(!match)return;
+    return {type:"obsidianTag",raw:match[0],text:match[1]};
+   },
+   renderer(token){return '<span class="ob-tag">#'+escapeHtml(token.text)+"</span>";}
   }
  ]});
  const fragment=DOMPurify.sanitize(parser.parse(escapeWikiPipesInTables(preprocessMath(preprocessCallouts(markdown)))),{USE_PROFILES:{html:true},RETURN_DOM_FRAGMENT:true});
+ if(propertiesHtml){
+  const holder=document.createElement("div");
+  holder.className="ob-properties";
+  holder.innerHTML=DOMPurify.sanitize(propertiesHtml,{USE_PROFILES:{html:true}});
+  fragment.insertBefore(holder,fragment.firstChild);
+ }
  for(const img of fragment.querySelectorAll("img[src]")){
   const src=img.getAttribute("src");
   if(!/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(src))img.src=new URL(src,new URL(ctx.prefix+note.path,location.href)).href;
@@ -358,7 +426,7 @@ function loadMermaid(){
   mermaidPromise=Promise.resolve().then(function(){
    return import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
   }).then(function(mermaid){
-   mermaid.default.initialize({startOnLoad:false,theme:"dark",securityLevel:"loose",
+   mermaid.default.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose",
     fontFamily:'Inter,"Microsoft YaHei",system-ui,sans-serif'});
    return mermaid.default;
   }).catch(function(error){
