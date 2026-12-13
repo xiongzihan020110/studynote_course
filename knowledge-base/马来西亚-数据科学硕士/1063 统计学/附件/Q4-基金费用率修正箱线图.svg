@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420" font-family="Arial, 'Microsoft YaHei', sans-serif">
+  <rect width="820" height="420" fill="#ffffff"/>
+  <text x="410" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Question 4 — Modified Boxplots: Expense Ratio (%)</text>
+
+  <!-- axis from 0 to 3.0 mapped x=100..760 => 220 px per unit -->
+  <line x1="100" y1="300" x2="760" y2="300" stroke="#333" stroke-width="1.5"/>
+  <g font-size="11" fill="#555" text-anchor="middle">
+    <text x="100" y="320">0.0</text><text x="210" y="320">0.5</text><text x="320" y="320">1.0</text>
+    <text x="430" y="320">1.5</text><text x="540" y="320">2.0</text><text x="650" y="320">2.5</text><text x="760" y="320">3.0</text>
+  </g>
+  <text x="430" y="345" text-anchor="middle" font-size="12" fill="#333">Expense ratio (%)</text>
+  <g stroke="#eee" stroke-width="1">
+    <line x1="210" y1="70" x2="210" y2="300"/><line x1="320" y1="70" x2="320" y2="300"/>
+    <line x1="430" y1="70" x2="430" y2="300"/><line x1="540" y1="70" x2="540" y2="300"/>
+    <line x1="650" y1="70" x2="650" y2="300"/>
+  </g>
+
+  <!-- BI row: y=140. lower fourth 0.815->279.3, med 1.05->331, upper fourth 1.265->378.3, whiskers 0.64->240.8 to 1.64->460.8; outliers 0.09->119.8, 2.86->729.2 -->
+  <text x="88" y="145" text-anchor="end" font-size="13" font-weight="bold" fill="#2b6cb0">BI</text>
+  <line x1="240.8" y1="140" x2="460.8" y2="140" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="240.8" y1="128" x2="240.8" y2="152" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="460.8" y1="128" x2="460.8" y2="152" stroke="#2b6cb0" stroke-width="2"/>
+  <rect x="279.3" y="120" width="99" height="40" fill="#9ecae1" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="331" y1="120" x2="331" y2="160" stroke="#c53030" stroke-width="3"/>
+  <circle cx="119.8" cy="140" r="5" fill="none" stroke="#c53030" stroke-width="2"/>
+  <circle cx="729.2" cy="140" r="5" fill="none" stroke="#c53030" stroke-width="2"/>
+  <text x="119.8" y="112" text-anchor="middle" font-size="10" fill="#c53030">0.09</text>
+  <text x="729.2" y="112" text-anchor="middle" font-size="10" fill="#c53030">2.86</text>
+
+  <!-- Gr row: y=230. lower fourth 1.0->320, med 1.1->342, upper fourth 1.535->437.7, whiskers 0.52->214.4 to 2.17->577.4; no outliers -->
+  <text x="88" y="235" text-anchor="end" font-size="13" font-weight="bold" fill="#805ad5">Gr</text>
+  <line x1="214.4" y1="230" x2="577.4" y2="230" stroke="#805ad5" stroke-width="2"/>
+  <line x1="214.4" y1="218" x2="214.4" y2="242" stroke="#805ad5" stroke-width="2"/>
+  <line x1="577.4" y1="218" x2="577.4" y2="242" stroke="#805ad5" stroke-width="2"/>
+  <rect x="320" y="210" width="117.7" height="40" fill="#d6bcfa" stroke="#805ad5" stroke-width="2"/>
+  <line x1="342" y1="210" x2="342" y2="250" stroke="#c53030" stroke-width="3"/>
+
+  <g font-size="12" fill="#333">
+    <text x="30" y="375">BI: mean 1.121 | median 1.050 | s 0.536 | s² 0.2873 | two outliers (0.09, 2.86)</text>
+    <text x="30" y="395">Gr: mean 1.244 | median 1.100 | s 0.448 | s² 0.2011 | no outliers</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="640" viewBox="0 0 860 640" font-family="Arial, 'Microsoft YaHei', sans-serif">
+  <rect width="860" height="640" fill="#ffffff"/>
+  <text x="430" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Question 1 — Fasting Blood Glucose (reconstructed, n=20)</text>
+
+  <!-- Histogram -->
+  <text x="22" y="62" font-size="13" font-weight="bold" fill="#333">Histogram</text>
+  <!-- plot area x:70..820, y:80..270 ; max count 5 -->
+  <line x1="70" y1="270" x2="820" y2="270" stroke="#333" stroke-width="1.5"/>
+  <line x1="70" y1="80" x2="70" y2="270" stroke="#333" stroke-width="1.5"/>
+  <g font-size="10" fill="#555" text-anchor="end">
+    <text x="64" y="274">0</text><text x="64" y="234">1</text><text x="64" y="194">2</text>
+    <text x="64" y="154">3</text><text x="64" y="114">4</text><text x="64" y="74">5</text>
+  </g>
+  <g stroke="#e8e8e8" stroke-width="1">
+    <line x1="70" y1="230" x2="820" y2="230"/><line x1="70" y1="190" x2="820" y2="190"/>
+    <line x1="70" y1="150" x2="820" y2="150"/><line x1="70" y1="110" x2="820" y2="110"/>
+  </g>
+  <!-- bins: [40,60)=2 [60,80)=5 [80,100)=1 [100,120)=3 [120,140)=4 [140,160)=1 [160,180)=0 [180,200)=1 [200,250)=0 [250,300)=2 [300,350)=0 [350,400)=0 [400,450)=0 [450,500)=1 -->
+  <!-- domain 40..500 mapped to 70..820 => 1.7857 px per unit -->
+  <g fill="#6baed6" stroke="#31708f" stroke-width="1">
+    <rect x="70" y="190" width="35.7" height="80"/>
+    <rect x="105.7" y="70" width="35.7" height="200"/>
+    <rect x="141.4" y="230" width="35.7" height="40"/>
+    <rect x="177.1" y="150" width="35.7" height="120"/>
+    <rect x="212.8" y="110" width="35.7" height="160"/>
+    <rect x="248.5" y="230" width="35.7" height="40"/>
+    <rect x="284.2" y="270" width="35.7" height="0"/>
+    <rect x="319.9" y="230" width="35.7" height="40"/>
+    <rect x="355.6" y="270" width="89.3" height="0"/>
+    <rect x="444.9" y="190" width="89.3" height="80"/>
+    <rect x="534.2" y="270" width="89.3" height="0"/>
+    <rect x="623.5" y="270" width="89.3" height="0"/>
+    <rect x="712.8" y="270" width="89.3" height="0"/>
+    <rect x="802.1" y="230" width="17.9" height="40"/>
+  </g>
+  <g font-size="10" fill="#555" text-anchor="middle">
+    <text x="87" y="284">40</text><text x="158" y="284">80</text><text x="230" y="284">120</text>
+    <text x="301" y="284">160</text><text x="372" y="284">200</text><text x="490" y="284">275</text>
+    <text x="670" y="284">375</text><text x="811" y="284">500</text>
+  </g>
+  <text x="445" y="305" text-anchor="middle" font-size="12" fill="#333">Glucose (mg/dL)</text>
+
+  <!-- Boxplot -->
+  <text x="22" y="345" font-size="13" font-weight="bold" fill="#333">Boxplot (Tukey hinges, 1.5×IQR rule)</text>
+  <!-- axis 40..500 -> 70..820 ; y center 430 -->
+  <line x1="70" y1="430" x2="820" y2="430" stroke="#333" stroke-width="1.5"/>
+  <g font-size="10" fill="#555" text-anchor="middle">
+    <text x="70" y="450">0</text><text x="200" y="450">75</text><text x="330" y="450">150</text>
+    <text x="460" y="450">225</text><text x="590" y="450">300</text><text x="720" y="450">375</text><text x="820" y="450">433</text>
+  </g>
+  <!-- scale: (x-70)/820-70 = v/500 => x = 70 + v*1.5 -->
+  <!-- whisker low=46.083 ->139.1 ; h1=72.396 ->178.6 ; med=111.15 ->236.7 ; h3=139.565 ->279.3 ; whisker high=180.22 ->340.3 -->
+  <line x1="139.1" y1="430" x2="340.3" y2="430" stroke="#333" stroke-width="2"/>
+  <line x1="139.1" y1="418" x2="139.1" y2="442" stroke="#333" stroke-width="2"/>
+  <line x1="340.3" y1="418" x2="340.3" y2="442" stroke="#333" stroke-width="2"/>
+  <rect x="178.6" y="405" width="100.7" height="50" fill="#9ecae1" stroke="#2b6cb0" stroke-width="2"/>
+  <line x1="236.7" y1="405" x2="236.7" y2="455" stroke="#c53030" stroke-width="3"/>
+  <!-- outliers 253.08->449.6 ; 256.44->454.7 ; 496.433->814.6 -->
+  <circle cx="449.6" cy="430" r="5" fill="none" stroke="#c53030" stroke-width="2"/>
+  <circle cx="454.7" cy="430" r="5" fill="none" stroke="#c53030" stroke-width="2"/>
+  <circle cx="814.6" cy="430" r="5" fill="none" stroke="#c53030" stroke-width="2"/>
+  <text x="450" y="476" text-anchor="middle" font-size="11" fill="#c53030">outliers: 253.08, 256.44, 496.43</text>
+
+  <!-- summary -->
+  <text x="22" y="512" font-size="13" font-weight="bold" fill="#333">Five-number summary &amp; key statistics</text>
+  <g font-size="12" fill="#333">
+    <text x="30" y="538">Min 46.083</text><text x="185" y="538">Q1 72.396</text><text x="330" y="538">Median 111.15</text>
+    <text x="510" y="538">Q3 139.565</text><text x="660" y="538">Max 496.433</text>
+    <text x="30" y="562">Mean 135.89</text><text x="185" y="562">SD 103.15</text><text x="330" y="562">IQR 67.17</text>
+    <text x="510" y="562">Upper fence 240.32</text>
+    <text x="30" y="590" fill="#c53030">Distribution: strongly right-skewed (skewness ≈ 2.16), with 3 high outliers.</text>
+    <text x="30" y="612" fill="#555">Note: original PDF numbers were run together (decimal points lost); reconstruction described in the notes.</text>
+  </g>
+</svg>
