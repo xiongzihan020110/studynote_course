@@ -169,6 +169,9 @@
   border-collapse: collapse;
   background: #fff;
   font-size: .94em;
+  /* 不要继承 .reader 的 overflow-wrap:anywhere，否则英文单词会被劈开 */
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .ob-table-wrap table { min-width: 100%; }
 .reader th, .reader td,
