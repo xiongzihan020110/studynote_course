@@ -18,7 +18,7 @@ if (-not $git) {
     if ($cmd) { $git = $cmd.Source }
 }
 if (-not $git) { throw '找不到可用的 git.exe，请安装 Git 或修正同步脚本中的路径。' }
-$source = 'D:\个人知识库\小熊同学知识库\Malaysia_Datascience'
+$source = 'D:\系统\桌面\obsindian_个人知识库\Malaysia_Datascience'
 function Read-Git([string[]]$gitArgs) {
     $lines = @(& $git -C $PSScriptRoot -c "safe.directory=$($PSScriptRoot.Replace('\','/'))" -c core.quotepath=false @gitArgs 2>$null)
     if ($LASTEXITCODE -ne 0) { throw "Git 读取失败：$($gitArgs[0])" }
