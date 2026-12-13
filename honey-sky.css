@@ -71,7 +71,7 @@
 }
 
 .reader h1 { font-size: 2em; font-weight: 700; margin: .4em 0 .5em; }
-.reader h2 { font-size: 1.6em; font-weight: 700; margin: 1.4em 0 .55em; padding-bottom: .22em; border-bottom: 1px solid var(--ob-border); }
+.reader h2 { font-size: 1.6em; font-weight: 700; margin: 1.4em 0 .55em; }
 .reader h3 { font-size: 1.35em; font-weight: 650; margin: 1.25em 0 .45em; }
 .reader h4 { font-size: 1.18em; font-weight: 650; margin: 1.15em 0 .4em; }
 .reader h5 { font-size: 1.08em; font-weight: 600; margin: 1.05em 0 .35em; }
@@ -91,32 +91,29 @@
 .reader li::marker { color: #d9a520; }
 .reader li > p { margin: .3em 0; }
 
-/* —— 任务清单（Obsidian 的复选框是黄色） —— */
+/* —— 任务清单（Obsidian 的复选框是黄色方块 + 深色对勾） —— */
+.reader li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.35em; }
 .reader input[type="checkbox"] {
   appearance: none;
-  width: 1em; height: 1em;
-  margin: 0 .45em 0 -.1em;
-  vertical-align: -.12em;
+  -webkit-appearance: none;
+  width: 1.05em; height: 1.05em;
+  margin: 0 .5em 0 0;
+  vertical-align: -.16em;
   border: 1.6px solid var(--ob-border-strong);
   border-radius: 4px;
-  background: #fff;
-  position: relative;
+  background-color: #fff;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 78%;
+  cursor: default;
 }
 .reader input[type="checkbox"]:checked {
-  background: var(--ob-yellow);
+  background-color: var(--ob-yellow);
   border-color: var(--ob-yellow);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2.5 8.5l3.4 3.4L13.5 4.3' fill='none' stroke='%232f3542' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/></svg>");
 }
-.reader input[type="checkbox"]:checked::after {
-  content: "";
-  position: absolute;
-  left: .22em; top: .03em;
-  width: .3em; height: .55em;
-  border: solid #2f3542;
-  border-width: 0 2px 2px 0;
-  transform: rotate(42deg);
-}
-.reader li:has(> input[type="checkbox"]:checked) { color: var(--ob-muted); }
 .reader li:has(> input[type="checkbox"]:checked) > * { color: var(--ob-muted); }
+.reader li:has(> input[type="checkbox"]:checked) { color: var(--ob-muted); }
 
 /* —— 引用块：黄色竖边 + 米黄底，与主题一致 —— */
 .reader blockquote,
@@ -157,27 +154,36 @@
 .reader pre code { background: none !important; color: inherit; padding: 0; font-size: 1em; }
 
 /* —— 表格 —— */
+.ob-table-wrap {
+  margin: 1em 0;
+  overflow-x: auto;
+  border: 1px solid var(--ob-border);
+  border-radius: 8px;
+  background: #fff;
+}
 .reader table,
 .obs-popover-body table {
   display: table;
   width: 100%;
-  margin: 1em 0;
+  margin: 0;
   border-collapse: collapse;
-  border: 1px solid var(--ob-border);
-  border-radius: 8px;
   background: #fff;
   font-size: .94em;
-  overflow: hidden;
 }
-.reader table { display: block; overflow-x: auto; }
+.ob-table-wrap table { min-width: 100%; }
 .reader th, .reader td,
 .obs-popover-body th, .obs-popover-body td {
   padding: 8px 12px;
-  border: 1px solid var(--ob-border);
+  border-right: 1px solid var(--ob-border);
+  border-bottom: 1px solid var(--ob-border);
   vertical-align: top;
 }
+.reader th:last-child, .reader td:last-child,
+.obs-popover-body th:last-child, .obs-popover-body td:last-child { border-right: 0; }
+.reader tr:last-child td,
+.obs-popover-body tr:last-child td { border-bottom: 0; }
 .reader th,
-.obs-popover-body th { background: var(--ob-table-head); font-weight: 600; color: #23324a; }
+.obs-popover-body th { background: var(--ob-table-head); font-weight: 600; color: #23324a; text-align: left; }
 .reader tbody tr:nth-child(even),
 .obs-popover-body tbody tr:nth-child(even) { background: #fafcfe; }
 
@@ -189,9 +195,12 @@
 /* —— 高亮 ==文字== 与加粗 —— */
 .reader mark,
 .obs-popover-body mark {
-  background: linear-gradient(transparent 52%, var(--ob-marker) 52%);
+  background: var(--ob-marker);
   color: #2f3542;
-  padding: 0 .1em;
+  padding: .04em .14em;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .reader strong { color: #1f2633; }
 

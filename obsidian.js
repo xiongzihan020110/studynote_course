@@ -91,10 +91,10 @@ function renderProperties(yaml){
   if(Array.isArray(v))return v.map(cell).join("");
   const text=String(v==null?"":v).trim();
   if(!text)return '<span style="color:#9aa2b1">—</span>';
-  const arr=/^\[(.*)\]$/.exec(text);
-  if(arr&&arr[1].trim())return arr[1].split(",").map(function(x){return '<span class="ob-prop-chip">'+escapeHtml(clean(x))+"</span>";}).join("");
   const link=/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/.exec(text);
   if(link)return '<span class="ob-prop-link">'+escapeHtml(clean(link[2]||link[1]))+"</span>";
+  const arr=/^\[(.*)\]$/.exec(text);
+  if(arr&&arr[1].trim()&&!/^\[/.test(arr[1].trim()))return arr[1].split(",").map(function(x){return '<span class="ob-prop-chip">'+escapeHtml(clean(x))+"</span>";}).join("");
   if(/^#[^\s]+$/.test(text))return '<span class="ob-prop-chip">'+escapeHtml(text)+"</span>";
   return escapeHtml(text);
  };
@@ -750,6 +750,18 @@ function scrollToHeading(root){
 /* ---------------- 对外接口 ---------------- */
 
 let renderToken=0;
+/* 宽表格加一层横向滚动容器，避免把整页撑破 */
+function wrapTables(reader){
+ for(const table of reader.querySelectorAll("table")){
+  const parent=table.parentElement;
+  if(parent&&parent.classList&&parent.classList.contains("ob-table-wrap"))continue;
+  const wrap=document.createElement("div");
+  wrap.className="ob-table-wrap";
+  parent.insertBefore(wrap,table);
+  wrap.appendChild(table);
+ }
+}
+
 function enhance(reader,note){
  const token=++renderToken;
  transformCallouts(reader);
@@ -757,6 +769,7 @@ function enhance(reader,note){
  applyMath(reader);
  fillEmbeds(reader,1,token);
  renderMermaidBlocks(reader);
+ wrapTables(reader);
  attachPreview();
  loadAllNoteTexts().then(function(){
   if(token===renderToken)buildBacklinks(reader,note,token);
