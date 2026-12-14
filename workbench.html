@@ -319,18 +319,55 @@
   border:1px solid #d8e5f2;border-radius:999px;background:#fff}
 .kbw-nav a:hover{background:#eaf2fa}
 @media (min-width:901px){.kbw-nav{margin-right:14px}}
-</style></head>
+
+/* ---- 站内交互层 ---- */
+.ncard,.mcard,.cd,.bar-row[data-folder],.bar-row[data-note],.kv .row[data-go],.stat[data-go]{cursor:pointer}
+.ncard{transition:transform .16s ease,border-color .16s ease}
+.ncard:hover{transform:translateY(-1px);border-color:#b9d3ec}
+.ncard.off{opacity:.58;cursor:not-allowed;background:#fbfcfe}
+.ncard.off:hover{transform:none;border-color:var(--line)}
+.ncard .offb{font-size:10px;color:#b0872c;background:#fdf3d4;border:1px solid #f0dfa5;border-radius:20px;padding:0 6px}
+.cd{transition:background .16s ease,border-color .16s ease}
+.cd:hover{background:#f4f9ff;border-color:#cfe0f4}
+.kv .row[data-go]:hover,.stat[data-go]:hover{background:#f2f7fd;border-radius:8px}
+.bar-row[data-folder]:hover .nm,.bar-row[data-note]:hover .nm{color:#2563b8;text-decoration:underline}
+.trow .tx,.td .tx{cursor:pointer}
+.trow .tx:hover,.td .tx:hover{color:#2563b8}
+.wb-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}
+.wb-modal[hidden]{display:none!important}
+.wb-mask{position:absolute;inset:0;background:#22364d55;backdrop-filter:blur(2px)}
+.wb-box{position:relative;width:min(760px,100%);max-height:min(82vh,740px);display:flex;flex-direction:column;
+  background:#fff;border:1px solid #d8e5f2;border-radius:14px;box-shadow:0 20px 50px #1f3d6033;overflow:hidden}
+.wb-box header{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid #e6eef7;background:#f8fafd}
+.wb-box header b{font-size:14px;color:#2f3542}
+.wb-box header span{font-size:11.5px;color:#6b7385}
+.wb-box header .x{margin-left:auto;width:28px;height:28px;border-radius:8px;color:#8fa0b3;font-size:15px;line-height:1}
+.wb-box header .x:hover{background:#eaf2fa;color:#2563b8}
+.wb-box input{margin:12px 16px 4px;height:38px;border:1px solid #d8e5f2;border-radius:9px;padding:0 12px;
+  font:14px/1.4 inherit;outline:none;background:#fff;color:#2f3542}
+.wb-box input:focus{border-color:#9dc0e8;box-shadow:0 0 0 3px #e2edf9}
+.wb-list{overflow:auto;padding:4px 12px 16px}
+.wb-g{font-size:11px;color:#7a8a9c;padding:11px 6px 5px;letter-spacing:.04em}
+.wb-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;text-decoration:none;
+  color:#2f3542;font-size:13px;line-height:1.45}
+.wb-row:hover{background:#f1f7fd;color:#2563b8}
+.wb-row .dot{width:6px;height:6px;border-radius:50%;background:#4a86c8;flex:none}
+.wb-row .tm{margin-left:auto;font-size:11px;color:#9aa2b1;flex:none}
+.wb-row.off{color:#aab6c4;cursor:not-allowed}
+.wb-row.off .dot{background:#d7e1ec}
+.wb-row em{font-style:normal;font-size:10.5px;color:#b0872c;background:#fdf3d4;border-radius:20px;padding:1px 7px}
+</style>
 <body>
 
 <div class="topbar">
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="home">工作台</button>
     <button class="tab" role="tab" aria-selected="false" data-view="tasks">待办 <span class="n" id="tabCount">0</span></button>
-    <button class="tab" role="tab" data-toast="演示页：图谱会在 Obsidian 里打开关系图谱视图">图谱</button>
-    <button class="tab" role="tab" data-toast="演示页：时间线会在 Obsidian 里按修改日期串起笔记">时间线</button>
+    <button class="tab" role="tab" data-open="all">全部笔记</button>
+    <button class="tab" role="tab" data-go="folders.html">文件夹</button>
   </div>
   <nav class="kbw-nav"><a href="index.html">封面</a><a href="folders.html">文件夹</a></nav>
-  <div class="sync" title="部署后在 Obsidian 内随文件改动自动重算"><span class="dot"></span>快照 12-14 16:28</div>
+  <div class="sync" title="本站是知识库的发布快照，重新发布即更新"><span class="dot"></span>发布 12-14 16:28</div>
 </div>
 
 <div class="wrap">
@@ -377,13 +414,13 @@
               <span class="qi y"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7l2 2 4-4"/><path d="M4 17l2 2 4-4"/><path d="M14 8h6M14 18h6"/></svg></span>
               待办
             </button>
-            <button data-quick="graph">
-              <span class="qi b"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M10.5 7L6.6 15.6M13.5 7l3.9 8.6M7.4 18h9.2"/></svg></span>
-              图谱
+            <button data-quick="folders">
+              <span class="qi b"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8a2 2 0 012-2h3.6l2 2h7.4a2 2 0 012 2v7a2 2 0 01-2 2H5.5a2 2 0 01-2-2z"/></svg></span>
+              文件夹
             </button>
-            <button data-quick="timeline">
-              <span class="qi y"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><path d="M6 8v8M10 6h9M10 18h9"/></svg></span>
-              时间线
+            <button data-quick="course">
+              <span class="qi y"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.5A1.5 1.5 0 015.5 4H12v16H5.5A1.5 1.5 0 014 18.5z"/><path d="M12 4h6.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H12"/></svg></span>
+              课程目录
             </button>
           </div>
         </div>
@@ -512,12 +549,12 @@
             </header>
             <div class="p-body">
               <div class="kpi">
-                <div class="k"><div class="n">3<small>轮</small></div><div class="t">今日 · 75 分钟</div></div>
-                <div class="k"><div class="n">14<small>轮</small></div><div class="t">本周 · 5h50m</div></div>
-                <div class="k"><div class="n">6<small>天</small></div><div class="t">连续专注</div></div>
+                <div class="k"><div class="n" id="fToday">0<small>轮</small></div><div class="t" id="fTodayT">今日 · 0 分钟</div></div>
+                <div class="k"><div class="n" id="fWeek">0<small>轮</small></div><div class="t" id="fWeekT">本周 · 0 分钟</div></div>
+                <div class="k"><div class="n" id="fStreak">0<small>天</small></div><div class="t">连续专注</div></div>
               </div>
               <div class="spark" id="miniFocus"></div>
-              <p class="mini-note">25 分钟一轮 · 数据来自本机番茄钟，点「开始专注」自动累计</p>
+              <p class="mini-note">25 分钟一轮 · 点左侧「开始」计时，完成一轮自动累计（只存本机浏览器）</p>
             </div>
             <span class="p-grip" aria-hidden="true"></span>
           </section>
@@ -529,9 +566,9 @@
             </header>
             <div class="p-body">
               <div class="cds">
-                <div class="cd"><div class="dt"><b>15</b><i>12月</i></div><div class="tx">1053 pre 和答疑</div><div class="lb soon">1 天</div></div>
-                <div class="cd"><div class="dt"><b>16</b><i>12月</i></div><div class="tx">1023 Python 考试</div><div class="lb soon">2 天</div></div>
-                <div class="cd"><div class="dt"><b>17</b><i>12月</i></div><div class="tx">1033 AWS 考试</div><div class="lb">3 天</div></div>
+                <div class="cd" data-note="作业备忘录" data-folder="备忘录" title="打开《作业备忘录》"><div class="dt"><b>15</b><i>12月</i></div><div class="tx">1053 pre 和答疑</div><div class="lb soon">1 天</div></div>
+                <div class="cd" data-note="作业备忘录" data-folder="备忘录" title="打开《作业备忘录》"><div class="dt"><b>16</b><i>12月</i></div><div class="tx">1023 Python 考试</div><div class="lb soon">2 天</div></div>
+                <div class="cd" data-note="作业备忘录" data-folder="备忘录" title="打开《作业备忘录》"><div class="dt"><b>17</b><i>12月</i></div><div class="tx">1033 AWS 考试</div><div class="lb">3 天</div></div>
               </div>
               <p class="mini-note">从「作业备忘录」里含考试/答疑的条目自动生成</p>
             </div>
@@ -545,12 +582,12 @@
             </header>
             <div class="p-body">
               <div class="kv">
-                <div class="row"><span>笔记 / 分区</span><b>53 / 12</b></div>
-                <div class="row"><span>待办文件</span><b>备忘录 · 9 行</b></div>
+                <div class="row" data-go="folders.html" title="打开文件夹页"><span>笔记 / 分区</span><b>53 / 12</b></div>
+                <div class="row" data-note="作业备忘录" data-folder="备忘录" title="打开《作业备忘录》"><span>待办文件</span><b>备忘录 · 9 行</b></div>
                 <div class="row"><span>发布目标</span><b>马来西亚-数据科学硕士</b></div>
                 <div class="row"><span>同步方式</span><b class="ok">手动按钮 · 无定时</b></div>
               </div>
-              <p class="mini-note">演示为快照；部署后由 Dataview 实时读取 vault，笔记一改这里就变</p>
+              <p class="mini-note">数字来自最近一次发布；网页只读，不改动知识库任何文件</p>
             </div>
             <span class="p-grip" aria-hidden="true"></span>
           </section>
@@ -558,8 +595,8 @@
         </div>
 
         <p class="foot">
-          演示页：笔记与分区数据来自对 <code>D:\系统\桌面\obsindian_个人知识库</code> 的实际扫描（53 篇笔记，另有 9 个 <code>_mdbase</code> 配置未计入）；
-          待办只解析 <code>备忘录/作业备忘录.md</code> 的 9 行复选框。勾选、添加、删除仅在本页变化，不会写回 Obsidian。
+          数据来自知识库发布快照：53 篇笔记中 50 篇已发布（<code>日记</code>、<code>TaskNotes</code> 未上传），待办只解析 <code>备忘录/作业备忘录.md</code>。
+          点任意卡片 / 标题会打开对应笔记页；勾选、新增、番茄钟只保存在本机浏览器，不改动知识库文件。
         </p>
       </div>
 
@@ -571,6 +608,7 @@
               备忘录/作业备忘录.md
             </span>
             <span class="badge">唯一数据源</span>
+            <button class="p-link" id="todoReset" style="margin-left:auto">恢复发布时状态</button>
           </div>
           <p class="rule-t">
             只解析这一个文件里的 <code>- [ ]</code> / <code>- [x]</code> 行；在下面勾选、添加、删除，也只改这一处。
@@ -593,8 +631,100 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="wb-modal" id="wbModal" hidden>
+  <div class="wb-mask" data-close="1"></div>
+  <div class="wb-box" role="dialog" aria-modal="true" aria-label="全部笔记">
+    <header><b>全部笔记</b><span id="wbModalSub"></span>
+      <button class="x" data-close="1" aria-label="关闭">✕</button></header>
+    <input id="wbQ" type="search" placeholder="搜索标题或分区…" aria-label="搜索笔记">
+    <div class="wb-list" id="wbList"></div>
+  </div>
+</div>
+
 <script>
 const DATA = {"stats":{"notes":62,"tasks":280,"done":4,"open":276,"taskNotes":18,"folders":5},"notes":[{"n":"期中考试知识点讲解及中英文对照","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-14 14:08","o":0,"c":0},{"n":"IPython-Jupyter速查手册","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-14 12:53","o":0,"c":0},{"n":"期中知识点精讲合并","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-14 12:04","o":0,"c":0},{"n":"2026-12-14","d":"日记","t":"2026-12-14 11:48","o":0,"c":0},{"n":"作业备忘录","d":"Malaysia_Datascience/备忘录","t":"2026-12-13 21:58","o":5,"c":4},{"n":"期中考试考试速记技巧_英文考试","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-13 21:29","o":0,"c":0},{"n":"期中真题全解 2025-2026 期中（Q1+Q2）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-13 15:43","o":0,"c":0},{"n":"期中镜像模拟卷（题目+答案）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-13 15:03","o":0,"c":0},{"n":"期中考前速查表","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-13 15:02","o":0,"c":0},{"n":"MCST1053_作业要求与最终报告_中英对照","d":"Malaysia_Datascience/1053 数据治理","t":"2026-12-12 18:19","o":0,"c":0},{"n":"12月15日 1053完成作业","d":"TaskNotes/Tasks","t":"2026-12-12 14:01","o":0,"c":0},{"n":"README","d":"_mdbase","t":"2026-12-12 13:57","o":0,"c":0},{"n":"1.0.0","d":"_mdbase/contracts/mdbase.app-settings","t":"2026-12-12 13:57","o":0,"c":0},{"n":"2.0.0","d":"_mdbase/contracts/mdbase.app-settings","t":"2026-12-12 13:57","o":0,"c":0},{"n":"1.0.0","d":"_mdbase/contracts/tasknotes.settings","t":"2026-12-12 13:57","o":0,"c":0},{"n":"1.1.0","d":"_mdbase/contracts/tasknotes.settings","t":"2026-12-12 13:57","o":0,"c":0},{"n":"0.3.0-rc.7","d":"_mdbase/contracts/tasknotes.task","t":"2026-12-12 13:57","o":0,"c":0},{"n":"dev.tasknotes","d":"_mdbase/settings","t":"2026-12-12 13:57","o":0,"c":0},{"n":"task","d":"_mdbase/types","t":"2026-12-12 13:57","o":0,"c":0},{"n":"tasknotes-settings","d":"_mdbase/types","t":"2026-12-12 13:57","o":0,"c":0},{"n":"Assignment2-第2章-中英对照","d":"Malaysia_Datascience/1043 写作分析","t":"2026-12-12 13:19","o":0,"c":0},{"n":"2026-12-12","d":"日记","t":"2026-12-12 11:09","o":0,"c":0},{"n":"00-总目录-MOC","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-12 10:46","o":0,"c":0},{"n":"期中复习第三套卷子","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-12 10:46","o":0,"c":0},{"n":"Project 1 全流程操作与知识讲解手册","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-11 22:57","o":26,"c":0},{"n":"Assignment2-要求-中文翻译","d":"Malaysia_Datascience/1043 写作分析","t":"2026-12-11 21:12","o":0,"c":0},{"n":"3.1 - Chapter 3 中英对照笔记","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-11 15:07","o":0,"c":0},{"n":"RDBMS SQL Lab - Building KedaiKu 逐句翻译与任务指引","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-10 15:10","o":0,"c":0},{"n":"速记期中","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-09 08:49","o":0,"c":0},{"n":"期中复习-MCST1063_两套试题_逐题翻译与完整答案","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-09 08:42","o":0,"c":0},{"n":"02-第二章-描述性统计（PDF精讲）","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-09 08:21","o":8,"c":0},{"n":"期中复习-MCST1063_三章知识点_小白通俗讲解","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-08 14:42","o":0,"c":0},{"n":"2 Python 第二章 逐句精讲（内置数据结构）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-08 14:40","o":18,"c":0},{"n":"0 jupyter使用注意事项","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-07 16:23","o":0,"c":0},{"n":"2.1  作业2","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-07 16:20","o":0,"c":0},{"n":"03-批处理与流处理","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-07 16:20","o":7,"c":0},{"n":"1 Python 第一章 逐句精讲（Python基础·函数·逻辑·循环）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-07 14:52","o":17,"c":0},{"n":"1.1 作业1","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-07 14:39","o":0,"c":0},{"n":"3 Python 第三章 逐句精讲（NumPy基础）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","t":"2026-12-07 14:39","o":14,"c":0},{"n":"UTM研究生期末考试时间表_翻译与重点总结","d":"Malaysia_Datascience/其它","t":"2026-12-07 10:39","o":0,"c":0},{"n":"98-必备单词总表","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-07 10:28","o":0,"c":0},{"n":"03-第三章-概率（PDF精讲）","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-05 21:04","o":6,"c":0},{"n":"01-第一章-数据分析导论（PDF精讲）","d":"Malaysia_Datascience/1063 统计学","t":"2026-12-05 21:03","o":6,"c":0},{"n":"04-分布式与MapReduce","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-05 19:47","o":7,"c":0},{"n":"98-必备单词总表","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-05 19:36","o":0,"c":0},{"n":"05-Lambda架构与Storm","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-05 19:35","o":7,"c":0},{"n":"02-大数据技术基础","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-05 19:31","o":8,"c":0},{"n":"00-总目录-MOC","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-05 19:27","o":5,"c":0},{"n":"01-大数据导论","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-05 19:27","o":9,"c":0},{"n":"99-提示词模板","d":"Malaysia_Datascience/1033 大数据管理","t":"2026-12-05 19:23","o":28,"c":0},{"n":"英语学习笔记_语法","d":"Malaysia_Datascience/英语学习","t":"2026-11-18 21:06","o":0,"c":0},{"n":"英语学习笔记_单词","d":"Malaysia_Datascience/英语学习","t":"2026-11-18 16:08","o":0,"c":0},{"n":"英语学习笔记_台词例句","d":"Malaysia_Datascience/英语学习","t":"2026-11-18 16:08","o":0,"c":0},{"n":"1 Pre稿","d":"Malaysia_Datascience/1043 写作分析","t":"2026-11-18 11:28","o":0,"c":0},{"n":"选题建议（空气质量分析）","d":"Malaysia_Datascience/论文相关","t":"2026-11-17 17:06","o":45,"c":0},{"n":"BOREALIS_LAB1_中文详细操作手册","d":"Malaysia_Datascience/1013 商业智能","t":"2026-11-16 17:50","o":37,"c":0},{"n":"Chapter3_DataWarehouse_完整总结","d":"Malaysia_Datascience/1013 商业智能","t":"2026-11-16 07:47","o":23,"c":0},{"n":"日电量预测（前期思考）","d":"Malaysia_Datascience/论文相关","t":"2026-11-15 18:33","o":0,"c":0},{"n":"第4周 数据科学治理 第4-10章","d":"Malaysia_Datascience/1053 数据治理","t":"2026-11-15 15:18","o":0,"c":0},{"n":"日电量预测（数据集）Kaggle BDG2 LSTM Notebook 逐单元讲解","d":"Malaysia_Datascience/论文相关","t":"2026-11-12 21:46","o":0,"c":0},{"n":"公开数据集平台网址汇总","d":"Malaysia_Datascience/论文相关","t":"2026-11-12 20:23","o":0,"c":0},{"n":"0 第五周课程记录","d":"Malaysia_Datascience/1043 写作分析","t":"2026-11-11 14:57","o":0,"c":0}],"taskNotes":[{"n":"选题建议（空气质量分析）","d":"Malaysia_Datascience/论文相关","o":45,"c":0,"items":["选定一个初步 Research Area。","将研究兴趣缩小到一个具体方向。","拟定 Proposed Research Title。","写清楚 Problem to Investigate。"]},{"n":"BOREALIS_LAB1_中文详细操作手册","d":"Malaysia_Datascience/1013 商业智能","o":37,"c":0,"items":["阅读 BOREALIS 实验指导书 Phase 1。","查看 Master Excel 的 `Phase1_KPI_Questions`。","查看 Master Excel 的 `Phase1_Stakeholders`。","能解释四种支出类别。"]},{"n":"99-提示词模板","d":"Malaysia_Datascience/1033 大数据管理","o":28,"c":0,"items":["YAML 头有开头 --- 和结尾 ---","每个知识点小节无 ①②③④ 四级标题，内容按「原文对照 → 易混点 → 知识点 → 本节词汇」连排","②易混点每节至少 1 条，没有对照概念的节也提炼了本节易错点，没有留空","所有英文条目都写成「English — 中文」，无只给英文的条目"]},{"n":"Project 1 全流程操作与知识讲解手册","d":"Malaysia_Datascience/1063 统计学","o":26,"c":0,"items":["正文不超过 10 页（封面、参考文献、附录不计）。用 Word 的“字数统计”看页数，不要靠目测。","六个部分齐全：背景与目标、变量说明、数据准备与方法、结果、解读与讨论、结论。","封面：课程名、作业名、案例编号、组员姓名与学号、讲师姓名、日期，全部填写（不能留 ____）。","每一张表有编号与表题，每一张图有编号与图题，单位与 n 都写了。"]},{"n":"Chapter3_DataWarehouse_完整总结","d":"Malaysia_Datascience/1013 商业智能","o":23,"c":0,"items":["Business Data 的定义和主要类型。","Business Data Sources 的三种来源。","Data Warehouse 的定义和主要作用。","课件列出的三个建立 Data Warehouse 的原因。"]},{"n":"2 Python 第二章 逐句精讲（内置数据结构）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","o":18,"c":0,"items":["元组：单元素要加逗号；`tuple()` 转换；`[ ]` 索引从 0 开始","元组不可变；但内部可变元素（列表）可就地修改","元组 `+` 拼接、`*` 重复（复制引用）","解包 `a,b,c = tup`；嵌套解包；交换 `b,a=a,b`；`*rest` / `*_` 收集多余"]},{"n":"1 Python 第一章 逐句精讲（Python基础·函数·逻辑·循环）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","o":17,"c":0,"items":["`print()` 输出；字符串要加引号；`print()` 多参数自动空格连接","算术运算符 `+ - / % * // **`；Python 3 的 `/` 返回 float","括号改变优先级","`int` 与 `float`；`type()`；`float()`/`int()` 转换（int 截断小数）"]},{"n":"3 Python 第三章 逐句精讲（NumPy基础）","d":"Malaysia_Datascience/1023 数据科学与编程（Python）","o":14,"c":0,"items":["NumPy 快的三大原因：连续内存 + C 算法 + 无 Python 循环","ndarray：同质数据、`shape`（各维大小）、`dtype`（元素类型）、`ndim`（维数）","创建：`np.array`、`zeros`/`ones`/`empty`/`full`/`eye`/`arange`；`empty` 不保证","dtype 命名：float64 = float + 64 位；`astype` 显式转换，浮点转整数是**截断**"]},{"n":"01-大数据导论","d":"Malaysia_Datascience/1033 大数据管理","o":9,"c":0,"items":["我能用中文说出 Big Data 的定义","我能默写 3V：Volume / Velocity / Variety","我能默写 7V：+ Veracity / Value / Variability / Visualization","我能分清 structured / semi-structured / unstructured 并各举一个例子"]},{"n":"02-大数据技术基础","d":"Malaysia_Datascience/1033 大数据管理","o":8,"c":0,"items":["我能说清 scale up 和 scale out 的区别","我能说出 commodity hardware 的四个配置","我能默写 IaaS / PaaS / SaaS 各一个例子","我能默写 ACID 四个字母"]},{"n":"02-第二章-描述性统计（PDF精讲）","d":"Malaysia_Datascience/1063 统计学","o":8,"c":0,"items":["能手算 mean / median / mode / midrange 并解释各自优缺点。","能套公式算分组数据的均值、中位数、众数。","能算样本方差与标准差，解释 n-1。","能用 z-score 与 percentile 定位数值。"]},{"n":"03-批处理与流处理","d":"Malaysia_Datascience/1033 大数据管理","o":7,"c":0,"items":["我能说出批处理和流处理的区别（至少 3 点）","我知道批处理不需要用户交互、通常在晚上跑","我能说出三种时间：processing / ingestion / event time","我能分清 tumbling / sliding / count-based / punctuation 窗口"]},{"n":"04-分布式与MapReduce","d":"Malaysia_Datascience/1033 大数据管理","o":7,"c":0,"items":["我能说出 MapReduce 五个步骤","我知道 MapReduce 是批处理（不是流处理）","我能说出 GFS（Google）和 HDFS（Hadoop）的对应","我能解释 (key, value) 对是什么"]},{"n":"05-Lambda架构与Storm","d":"Malaysia_Datascience/1033 大数据管理","o":7,"c":0,"items":["我能说出 Lambda 三层：batch / speed / serving","我能解释 query = function(all data)","我知道 batch layer 准确、speed layer 快速且临时","我知道 speed layer 的近似值会被 batch layer 修正"]},{"n":"01-第一章-数据分析导论（PDF精讲）","d":"Malaysia_Datascience/1063 统计学","o":6,"c":0,"items":["能说出统计学定义与两大分支。","能区分定性/定量、离散/连续，并知道判断秘诀。","能说出四把尺子各自能做什么运算。","能分清总体/样本/参数/统计量。"]},{"n":"03-第三章-概率（PDF精讲）","d":"Malaysia_Datascience/1063 统计学","o":6,"c":0,"items":["能说出随机试验、结果、样本空间、事件的定义。","能用补集、并集、交集公式算概率。","能正确写出条件概率并解释\"缩小宇宙\"。","能判断两事件是否独立，并说出互斥≠独立。"]},{"n":"00-总目录-MOC","d":"Malaysia_Datascience/1033 大数据管理","o":5,"c":0,"items":["[[01-大数据导论]] — Chapter 01：什么是大数据、3V/7V、应用案例","[[02-大数据技术基础]] — Chapter 02-01：硬件/软件、扩展性、CAP、一致性","[[03-批处理与流处理]] — Chapter 02-02：批处理、实时处理、窗口、ETL","[[04-分布式与MapReduce]] — Chapter 02-03：MapReduce 原理、WordCount、共同好友"]},{"n":"作业备忘录","d":"Malaysia_Datascience/备忘录","o":5,"c":4,"items":["12月15号：1053的pre和答疑","12月16号：1023的python考试","12月16号：1043的论文10页 （找不到链接 已完整可直接提交）","12月16号：1063的project（等待组员核对）"]}]};
+
+/* =========================================================
+   站内链接层：标题 + 分区 → folders.html 的真实页面
+   ========================================================= */
+const SITE_NOTE = {"1013 商业智能|BOREALIS_LAB1_中文详细操作手册": 56, "1013 商业智能|Chapter3_DataWarehouse_完整总结": 55, "1023 数据科学与编程（Python）|0 jupyter使用注意事项": 11, "1023 数据科学与编程（Python）|1 Python 第一章 逐句精讲（Python基础·函数·逻辑·循环）": 377, "1023 数据科学与编程（Python）|1.1 作业1": 105, "1023 数据科学与编程（Python）|2 Python 第二章 逐句精讲（内置数据结构）": 378, "1023 数据科学与编程（Python）|2.1  作业2": 379, "1023 数据科学与编程（Python）|3 Python 第三章 逐句精讲（NumPy基础）": 380, "1023 数据科学与编程（Python）|3.1 - Chapter 3 中英对照笔记": 400, "1023 数据科学与编程（Python）|IPython-Jupyter速查手册": 421, "1023 数据科学与编程（Python）|期中真题全解 2025-2026 期中（Q1+Q2）": 422, "1023 数据科学与编程（Python）|期中知识点精讲合并": 423, "1023 数据科学与编程（Python）|期中考前速查表": 424, "1023 数据科学与编程（Python）|期中镜像模拟卷（题目+答案）": 425, "1033 大数据管理|00-总目录-MOC": 113, "1033 大数据管理|01-大数据导论": 114, "1033 大数据管理|02-大数据技术基础": 115, "1033 大数据管理|03-批处理与流处理": 116, "1033 大数据管理|04-分布式与MapReduce": 117, "1033 大数据管理|05-Lambda架构与Storm": 118, "1033 大数据管理|98-必备单词总表": 244, "1033 大数据管理|99-提示词模板": 123, "1033 大数据管理|RDBMS SQL Lab - Building KedaiKu 逐句翻译与任务指引": 405, "1033 大数据管理|期中考试知识点讲解及中英文对照": 418, "1033 大数据管理|期中考试考试速记技巧_英文考试": 419, "1043 写作分析|0 第五周课程记录": 15, "1043 写作分析|1 Pre稿": 59, "1043 写作分析|Assignment2-第2章-中英对照": 406, "1043 写作分析|Assignment2-要求-中文翻译": 407, "1053 数据治理|MCST1053_作业要求与最终报告_中英对照": 408, "1053 数据治理|第4周 数据科学治理 第4-10章": 25, "1063 统计学|00-总目录-MOC": 124, "1063 统计学|01-第一章-数据分析导论（PDF精讲）": 247, "1063 统计学|02-第二章-描述性统计（PDF精讲）": 248, "1063 统计学|03-第三章-概率（PDF精讲）": 249, "1063 统计学|98-必备单词总表": 250, "1063 统计学|Project 1 全流程操作与知识讲解手册": 409, "1063 统计学|期中复习-MCST1063_三章知识点_小白通俗讲解": 135, "1063 统计学|期中复习-MCST1063_两套试题_逐题翻译与完整答案": 136, "1063 统计学|期中复习第三套卷子": 410, "1063 统计学|速记期中": 397, "其它|UTM研究生期末考试时间表_翻译与重点总结": 395, "备忘录|作业备忘录": 420, "英语学习|英语学习笔记_单词": 66, "英语学习|英语学习笔记_台词例句": 67, "英语学习|英语学习笔记_语法": 68, "论文相关|公开数据集平台网址汇总": 22, "论文相关|日电量预测（前期思考）": 26, "论文相关|日电量预测（数据集）Kaggle BDG2 LSTM Notebook 逐单元讲解": 27, "论文相关|选题建议（空气质量分析）": 57};
+const noteIdOf = (title, folder) => SITE_NOTE[(String(folder||'').split('/').pop()) + '|' + title] || null;
+const noteUrl = (title, folder) => { const id = noteIdOf(title, folder); return id ? 'folders.html#note-' + id : null; };
+const folderUrl = name => 'folders.html#folder/' + encodeURIComponent(name);
+function openNote(title, folder){
+  const u = noteUrl(title, folder);
+  if(u) location.href = u;
+  else toast('《' + title + '》还没发布到网站');
+}
+
+/* ---------- 专注记录（只存本机浏览器） ---------- */
+const FKEY = 'kb-focus-v1';
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function focusLog(){ try { const a = JSON.parse(localStorage.getItem(FKEY)||'[]'); return Array.isArray(a)?a:[]; } catch(_) { return []; } }
+function logFocus(min){ const a = focusLog(); a.push({d: dayKey(new Date()), m: min}); localStorage.setItem(FKEY, JSON.stringify(a)); }
+function fmtMin(m){ return m >= 60 ? Math.floor(m/60) + 'h' + String(m%60).padStart(2,'0') + 'm' : m + ' 分钟'; }
+function renderFocus(){
+  const log = focusLog(), today = dayKey(new Date());
+  const byDay = {}; log.forEach(x => { byDay[x.d] = (byDay[x.d]||0) + x.m; });
+  const rounds = {}; log.forEach(x => { rounds[x.d] = (rounds[x.d]||0) + 1; });
+  const days = [];
+  for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push({k: dayKey(d), m: d.getMonth()+1, d: d.getDate(), min: byDay[dayKey(d)]||0}); }
+  const todayMin = byDay[today]||0, todayR = rounds[today]||0;
+  const wd = (new Date().getDay()+6)%7;               // 周一=0
+  let weekMin = 0, weekR = 0;
+  for(let i=0;i<=wd;i++){ const d = new Date(); d.setDate(d.getDate()-i); weekMin += byDay[dayKey(d)]||0; weekR += rounds[dayKey(d)]||0; }
+  let streak = 0;
+  for(let i=0;i<400;i++){ const d = new Date(); d.setDate(d.getDate()-i); const v = byDay[dayKey(d)]||0;
+    if(v>0) streak++; else if(i>0||todayMin===0) break; else break; }
+  if($('#fToday')) $('#fToday').innerHTML = todayR + '<small>轮</small>';
+  if($('#fTodayT')) $('#fTodayT').textContent = '今日 · ' + fmtMin(todayMin);
+  if($('#fWeek')) $('#fWeek').innerHTML = weekR + '<small>轮</small>';
+  if($('#fWeekT')) $('#fWeekT').textContent = '本周 · ' + fmtMin(weekMin);
+  if($('#fStreak')) $('#fStreak').innerHTML = streak + '<small>天</small>';
+  const max = Math.max(...days.map(x=>x.min), 1);
+  if($('#miniFocus')) $('#miniFocus').innerHTML = days.map((x,i)=>`
+    <div class="col${i===6?' today':''}" title="${x.m}/${x.d} · ${x.min} 分钟">
+      <span class="v">${x.min}</span>
+      <span class="b" style="height:${Math.max(3, Math.round(x.min/max*48))}px"></span>
+      <span class="d">${x.m}/${x.d}</span>
+    </div>`).join('');
+  return {todayMin, todayR};
+}
+function paintPomFoot(){
+  const {todayMin, todayR} = renderFocus();
+  const el = $('#pomFoot'); if(!el) return;
+  el.textContent = todayR ? `今日 ${todayR} 轮 · ${todayMin} 分钟` : '今日未开始';
+}
+
+/* ---------- 全部笔记弹层 ---------- */
+const allNotes = () => notes.filter(n => !n.d.startsWith('_mdbase'));
+function openAllNotes(){
+  const m = $('#wbModal'); if(!m) return;
+  m.hidden = false;
+  const q = $('#wbQ'); q.value = '';
+  renderAllNotes('');
+  setTimeout(()=>q.focus(), 30);
+}
+function closeAllNotes(){ const m = $('#wbModal'); if(m) m.hidden = true; }
+function renderAllNotes(q){
+  const s = String(q||'').trim().toLowerCase();
+  const list = allNotes().filter(n => !s || n.n.toLowerCase().includes(s) || n.d.toLowerCase().includes(s));
+  const groups = {};
+  list.forEach(n => { const f = short(n.d); (groups[f] = groups[f]||[]).push(n); });
+  const order = [...folderKeys, ...Object.keys(groups).filter(k => !folderKeys.includes(k))];
+  const html = order.filter(f => groups[f]).map(f => {
+    const rows = groups[f].map(n => {
+      const u = noteUrl(n.n, n.d);
+      const tm = n.t.slice(5,10);
+      return u
+        ? `<a class="wb-row" href="${u}"><i class="dot"></i><span>${n.n}</span><span class="tm">${tm}</span></a>`
+        : `<span class="wb-row off"><i class="dot"></i><span>${n.n}</span><em>未发布</em><span class="tm">${tm}</span></span>`;
+    }).join('');
+    return `<div class="wb-g">${f} · ${groups[f].length} 篇</div>${rows}`;
+  }).join('');
+  $('#wbList').innerHTML = html || '<div class="wb-g">没有匹配的笔记</div>';
+  $('#wbModalSub').textContent = `${list.length} 篇 · 点一条直接打开`;
+}
 
 const $ = s => document.querySelector(s);
 const short = d => d.split('/').pop();
@@ -659,6 +789,15 @@ const folderKeys = Object.keys(folders).sort((a,b)=>{
   return (ia<0?99:ia)-(ib<0?99:ib);
 });
 
+/* 待办勾选：只在本机浏览器记住，刷新不丢；不写回知识库 */
+const TKEY = 'kb-todo-v1';
+function todoSaved(){ try { return JSON.parse(localStorage.getItem(TKEY)||'{}') || {}; } catch(_) { return {}; } }
+function saveTodo(){ const m = {}; hw.forEach(x => { if(x.done) m[x.txt] = 1; }); localStorage.setItem(TKEY, JSON.stringify(m)); }
+(function applySaved(){
+  const m = todoSaved();
+  hw.forEach(x => { if(x.txt in m) x.done = !!m[x.txt]; });
+})();
+
 const state = { folder:'all', q:'', sort:'time', expanded:false, openTask:null, checked:new Set() };
 
 /* ---------- 图标 ---------- */
@@ -684,14 +823,14 @@ const ico = {
 /* ---------- 统计 ---------- */
 const st = DATA.stats;
 const statsDef = [
-  [ico.note, notes.length, '笔记', 'b'],
-  [ico.folder, folderKeys.length, '分区', 'h'],
-  [ico.pencil, hw.length, '作业', 'm'],
-  [ico.clock, hw.filter(x=>!x.done).length, '待完成', 'c'],
-  [ico.check, hw.filter(x=>x.done).length, '已完成', 'g']
+  [ico.note, notes.length, '笔记', 'b', 'data-open="all"', '全部笔记'],
+  [ico.folder, folderKeys.length, '分区', 'h', 'data-go="folders.html"', '打开文件夹页'],
+  [ico.pencil, hw.length, '作业', 'm', 'data-note="作业备忘录" data-folder="备忘录"', '打开《作业备忘录》'],
+  [ico.clock, hw.filter(x=>!x.done).length, '待完成', 'c', 'data-note="作业备忘录" data-folder="备忘录"', '打开《作业备忘录》'],
+  [ico.check, hw.filter(x=>x.done).length, '已完成', 'g', 'data-note="作业备忘录" data-folder="备忘录"', '打开《作业备忘录》']
 ];
-$('#stats').innerHTML = statsDef.map(([ic,v,k,tone]) =>
-  `<div class="stat"><span class="tile ${tone}">${ic}</span>
+$('#stats').innerHTML = statsDef.map(([ic,v,k,tone,attr,tip]) =>
+  `<div class="stat" ${attr} title="${tip}"><span class="tile ${tone}">${ic}</span>
     <span><span class="v">${v}</span><span class="k">${k}</span></span></div>`).join('');
 $('#tabCount').textContent = hw.filter(x=>!x.done).length;
 
@@ -724,17 +863,24 @@ $('#tabCount').textContent = hw.filter(x=>!x.done).length;
     running=true; startBtn.textContent='暂停';
     timer=setInterval(()=>{
       left--;
-      if(left<=0){ stop(); left=total; paint(); $('#pomFoot').textContent='这一轮结束了，休息 5 分钟'; return; }
+      if(left<=0){
+        const mins = total/60;
+        stop(); left=total; paint();
+        logFocus(mins); renderFocus(); paintPomFoot();
+        $('#pomFoot').textContent = `刚完成 1 轮 ${mins} 分钟 · 休息 5 分钟`;
+        toast(`已记 1 轮专注：${mins} 分钟`);
+        return;
+      }
       paint();
     },1000);
   });
-  $('#pomReset').addEventListener('click',()=>{ stop(); left=total; paint(); });
+  $('#pomReset').addEventListener('click',()=>{ stop(); left=total; paint(); paintPomFoot(); });
   $('#seg').addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
     [...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
     stop(); total=Number(b.dataset.min)*60; left=total; paint();
   });
-  paint();
+  paint(); paintPomFoot();
 })();
 
 /* ---------- 筛选 chips ---------- */
@@ -748,12 +894,12 @@ $('#chips').innerHTML = ['all',...folderKeys].map(k=>{
 /* ---------- 近期 Memo ---------- */
 const memoDef = [
   {t:'作业备忘录', f:'备忘录', tag:'待办', s:'9 项排期 · 12/11 – 12/20', meta:'5 项未完成', ic:ico.task, tone:'h'},
-  {t:'1033 期中知识点', f:'1033 大数据管理', tag:'复习', s:'知识点讲解及中英文对照', meta:'12-14 更新', ic:ico.book, tone:'b'},
-  {t:'1023 Python 期中', f:'1023 数据科学与编程（Python）', tag:'复习', s:'逐句精讲 + 真题全解', meta:'12-14 更新', ic:ico.pencil, tone:'m'},
-  {t:'论文选题建议', f:'论文相关', tag:'论文', s:'空气质量分析 · 45 条清单', meta:'45 条清单', ic:ico.flask, tone:'c'}
+  {t:'期中考试知识点讲解及中英文对照', f:'1033 大数据管理', tag:'复习', s:'知识点讲解及中英文对照', meta:'12-14 更新', ic:ico.book, tone:'b'},
+  {t:'期中真题全解 2025-2026 期中（Q1+Q2）', f:'1023 数据科学与编程（Python）', tag:'复习', s:'真题全解 · 逐题拆解', meta:'12-13 更新', ic:ico.pencil, tone:'m'},
+  {t:'选题建议（空气质量分析）', f:'论文相关', tag:'论文', s:'空气质量分析 · 45 条清单', meta:'45 条清单', ic:ico.flask, tone:'c'}
 ];
 $('#memo').innerHTML = memoDef.map(m=>`
-  <button class="mcard ${m.tone}" data-note="${m.t}">
+  <button class="mcard ${m.tone}" data-note="${m.t}" data-folder="${m.f}" title="打开《${m.t}》">
     <span class="top"><span class="tile ${m.tone}">${m.ic}</span>
       <span class="meta-top">${m.tag}</span></span>
     <h3>${m.t}</h3>
@@ -801,13 +947,16 @@ function renderBoard(){
   if(!shown.length){
     $('#ngrid').innerHTML = `<div class="empty">没有匹配的笔记${state.q?`：“${state.q}”`:''}，换个关键词或点「全部」。</div>`;
   } else {
-    $('#ngrid').innerHTML = shown.map(n=>`
-      <button class="ncard" data-note="${n.n}">
-        <span class="tm">${n.t.slice(5,10)}</span>
+    $('#ngrid').innerHTML = shown.map(n=>{
+      const url = noteUrl(n.n, short(n.d));
+      const inner = `<span class="tm">${n.t.slice(5,10)}</span>
         <span class="tagf">${code(n.d)}</span>
         <span class="tt">${n.n}</span>
-        <span class="ex">${n.o?`${n.o} 条清单`:short(n.d)}</span>
-      </button>`).join('');
+        <span class="ex">${n.o?`${n.o} 条清单`:short(n.d)}</span>`;
+      return url
+        ? `<button class="ncard" data-note="${n.n}" data-folder="${short(n.d)}" title="打开《${n.n}》">${inner}</button>`
+        : `<button class="ncard off" title="《${n.n}》还在库里，没有发布到网站"><span class="offb">未发布</span>${inner}</button>`;
+    }).join('');
   }
   $('#moreWrap').hidden = rows.length<=9;
   $('#more').textContent = state.expanded ? '收起' : `展开全部 ${rows.length} 篇`;
@@ -820,7 +969,7 @@ renderBoard();
   const top6 = fc.slice(0,6), maxF = Math.max(...top6.map(x=>x.c), 1);
   $('#foldersSub').textContent = `${folderKeys.length} 个分区`;
   $('#miniFolders').innerHTML = top6.map((x,i)=>`
-    <div class="bar-row${i===0?' hi':''}">
+    <div class="bar-row${i===0?' hi':''}" data-folder="${x.k}" title="打开分区：${x.k}">
       <span class="nm" title="${x.k}">${code(x.k)}</span>
       <span class="ln"><i style="width:${Math.round(x.c/maxF*100)}%"></i></span>
       <span class="vv">${x.c}</span>
@@ -841,15 +990,7 @@ renderBoard();
       <span class="d">${x.m}/${x.d}</span>
     </div>`).join('');
 
-  /* 专注统计：本周每日番茄分钟（演示数据，接入后由番茄钟累计） */
-  const focusMin = [50, 75, 25, 75, 100, 50, 75];
-  const maxFoc = Math.max(...focusMin, 1);
-  $('#miniFocus').innerHTML = days.map((x,i)=>`
-    <div class="col${i===6?' today':''}">
-      <span class="v">${focusMin[i]}</span>
-      <span class="b" style="height:${Math.max(4, Math.round(focusMin[i]/maxFoc*48))}px"></span>
-      <span class="d">${x.m}/${x.d}</span>
-    </div>`).join('');
+  /* 专注统计：由 renderFocus() 单独渲染（读本机番茄钟记录） */
 
   /* 库状态面板右上角时间 */
   const sy = document.querySelector('.sync');
@@ -858,7 +999,7 @@ renderBoard();
   const topT = tasks.filter(t=>t.o>0).sort((a,b)=>b.o-a.o).slice(0,4);
   const maxT = Math.max(...topT.map(t=>t.o), 1);
   $('#miniTasks').innerHTML = topT.map((t,i)=>`
-    <div class="bar-row${i===0?' hi':''}">
+    <div class="bar-row${i===0?' hi':''}" data-note="${t.n}" data-folder="${short(t.d)}" title="打开《${t.n}》">
       <span class="nm" title="${t.n}">${t.n}</span>
       <span class="ln"><i style="width:${Math.round(t.o/maxT*100)}%"></i></span>
       <span class="vv">${t.o}</span>
@@ -898,6 +1039,7 @@ function renderTasks(){
   }).join('');
 }
 renderTasks();
+paintPomFoot();
 
 /* ---------- 交互 ---------- */
 function toast(msg){
@@ -908,6 +1050,8 @@ function toast(msg){
 document.addEventListener('click', e=>{
   const tab = e.target.closest('.tab');
   if(tab){
+    if(tab.dataset.open){ openAllNotes(); return; }
+    if(tab.dataset.go){ location.href = tab.dataset.go; return; }
     if(tab.dataset.toast){ toast(tab.dataset.toast); return; }
     const v = tab.dataset.view;
     document.querySelectorAll('.tab[data-view]').forEach(b=>b.setAttribute('aria-selected', String(b===tab)));
@@ -928,8 +1072,8 @@ document.addEventListener('click', e=>{
     const it = hw.find(x=>x.uid===uid);
     if(it){
       it.done = !it.done;
-      renderTodo(); renderTasks();
-      toast(it.done ? '已勾选：演示不写回，部署后改的是作业备忘录.md' : '已取消勾选');
+      saveTodo(); renderTodo(); renderTasks();
+      toast(it.done ? '已勾选（仅本页标记，不改动知识库文件）' : '已取消勾选');
     }
     return;
   }
@@ -940,22 +1084,27 @@ document.addEventListener('click', e=>{
     if(i>=0){
       const t = hw[i].txt;
       hw.splice(i,1);
-      renderTodo(); renderTasks();
-      toast(`已删除「${t}」· 部署后同步删掉文件里那一行`);
+      saveTodo(); renderTodo(); renderTasks();
+      toast(`已从本页移除「${t}」（不改动原文件）`);
     }
     return;
   }
+  if(e.target.closest('[data-open="all"], #tabAll')){ openAllNotes(); return; }
+  const go = e.target.closest('[data-go]');
+  if(go){ location.href = go.dataset.go; return; }
   const note = e.target.closest('[data-note]');
-  if(note){ toast(`演示页：在 Obsidian 里会打开「${note.dataset.note}」`); return; }
+  if(note){ openNote(note.dataset.note, note.dataset.folder); return; }
+  const fold = e.target.closest('.bar-row[data-folder]');
+  if(fold){ location.href = folderUrl(fold.dataset.folder); return; }
+  const trow = e.target.closest('.trow .tx, .td .tx');
+  if(trow){ openNote('作业备忘录', '备忘录'); return; }
   const q = e.target.closest('[data-quick]');
   if(q){
     const k=q.dataset.quick;
-    if(k==='all'){ state.folder='all'; state.expanded=false;
-      document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(c.dataset.chip==='all')));
-      renderBoard(); toast('已显示全部笔记'); }
+    if(k==='all'){ openAllNotes(); }
     if(k==='todo'){ $('#allTodo').click(); }
-    if(k==='graph') toast('演示页：会在 Obsidian 里打开关系图谱');
-    if(k==='timeline') toast('演示页：会按修改日期串起全部笔记');
+    if(k==='folders'){ location.href='folders.html'; }
+    if(k==='course'){ location.href='knowledge-base/index.html'; }
     return;
   }
 });
@@ -968,6 +1117,12 @@ $('#allTodo').addEventListener('click', ()=>{
   $('#view-home').hidden = true; $('#view-tasks').hidden = false;
   window.scrollTo({top:0,behavior:'smooth'});
 });
+
+/* ---------- 弹层交互 ---------- */
+document.addEventListener('click', e=>{ if(e.target.closest('[data-close]')) closeAllNotes(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeAllNotes(); });
+const wbq = $('#wbQ');
+if(wbq) wbq.addEventListener('input', e=>renderAllNotes(e.target.value));
 
 /* ---------- 新增一项（写回同一文件） ---------- */
 const sortHw = () => hw.sort((a,b)=>(a.mo-b.mo)||(a.da-b.da)||(a.done?1:0)-(b.done?1:0));
@@ -982,9 +1137,14 @@ function addNew(){
     it.note = it.note ? `${it.note} · 未排期` : '未排期';
   }
   hw.push(it); sortHw(); el.value = '';
-  renderTodo(); renderTasks();
-  toast(`已添加「${it.txt}」· 部署后写成 - [ ] 行`);
+  saveTodo(); renderTodo(); renderTasks();
+  toast(`已加到本页「${it.txt}」（不改动原文件）`);
 }
+$('#todoReset').addEventListener('click', ()=>{
+  localStorage.removeItem(TKEY);
+  toast('已恢复为发布时的 9 项');
+  setTimeout(()=>location.reload(), 500);
+});
 $('#addTask').addEventListener('click', addNew);
 $('#newTask').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); addNew(); } });
 
